@@ -60,3 +60,27 @@
   .sh-change-grid span{text-align:center;color:#5426a3;font-size:1.45rem;font-weight:850}
   .sh-change-grid p,.sh-change-grid p+span{margin-top:.65rem}
   @media(max-width:520px){.sh-change-grid{grid-template-columns:minmax(0,1fr) 1.5rem minmax(0,1fr)}.sh-change-grid h3,.sh-change-grid p{padding:.75rem;font-size:.9rem;height:calc(100% - .65rem);display:flex;align-items:center}.sh-change-grid h3{height:100%}}
+
+.sh-centered-intro {
+  max-width: 48rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+.sh-centered-intro h2 {
+  margin: 1rem 0 0;
+  color: #17131d;
+}
+.sh-centered-intro .sh-early-eyebrow {
+  color: #6736c8;
+}
+.sh-centered-intro .sh-centered-lead {
+  margin: 1.25rem auto 0;
+  color: #374151;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.sh-study-change .sh-centered-intro h2,
+.sh-reviews .sh-centered-intro h2 {
+  margin: 1rem 0 0;
+}

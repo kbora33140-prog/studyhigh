@@ -91,6 +91,8 @@ export const regions: Region[] = [
   { name: "제주", slug: "jeju", examples: "제주시·서귀포·노형", districts: [{ name: "제주시", slug: "jeju-si", dongs: ["노형동", "연동", "아라동"] }, { name: "서귀포시", slug: "seogwipo", dongs: ["동홍동", "서홍동", "중문동"] }] },
 ];
 
+import { getAdditionalAreas, sejongNeighborhoods } from "@/lib/regionDirectory";
+
 export function getRegionBySlug(slug: string) {
   return regions.find((region) => region.slug === slug);
 }
@@ -98,7 +100,7 @@ export function getRegionBySlug(slug: string) {
 export function getDistrict(regionSlug: string, districtSlug: string) {
   return getRegionBySlug(regionSlug)?.districts.find(
     (district) => district.slug === districtSlug,
-  );
+  ) ?? getAdditionalAreas(regionSlug).find((district) => district.slug === districtSlug);
 }
 
 export function slugifyKorean(value: string) {
@@ -127,5 +129,6 @@ export function findDong(regionSlug: string, districtSlug: string, dongSlug: str
   const district = getDistrict(regionSlug, districtSlug);
   const normalizedDongSlug = normalizeKoreanSlug(dongSlug);
 
-  return district?.dongs.find((dong) => dong === normalizedDongSlug);
+  const dongs = regionSlug === "sejong" && districtSlug === "sejong" ? sejongNeighborhoods : district?.dongs;
+  return dongs?.find((dong) => dong === normalizedDongSlug);
 }

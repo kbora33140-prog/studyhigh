@@ -64,9 +64,59 @@ export default function StudyhighRenewalPreview({preview=true}:{preview?:boolean
    <StudyhighHomeSection name="change" />
    <StudyhighHomeSection name="matching" />
    <StudyhighHomeSection name="weekly" />
+   <StudyhighClassMethods />
+   <StudyhighHomeSection name="reviews" />
+   <section id="faq" className="scroll-mt-28 px-5 py-20"><div className="mx-auto max-w-[980px]"><Heading eyebrow="FAQ" title="스터디하이 자주 묻는 질문" text="과외를 시작하기 전 궁금한 내용을 확인해 보세요."/><div className="mt-10 space-y-3">{renewalFaqs.map(([q,a],i)=>{const open=openFaq===i;return <article key={q} className={`overflow-hidden rounded-2xl border ${open?"border-[#cdbaf5] bg-[#f4efff]":"border-[#e7def6] bg-white"}`}><button onClick={()=>setOpenFaq(open?null:i)} className="flex w-full items-center justify-between gap-4 p-5 text-left text-base font-black sm:p-6 sm:text-lg" aria-expanded={open}><span>{i+1}. {q}</span><ChevronDown className={`h-5 w-5 shrink-0 text-[#6736c8] transition ${open?"rotate-180":""}`}/></button>{open&&<p className="px-5 pb-6 text-sm font-medium leading-7 text-[#5e5668] sm:px-6 sm:text-base">{a}</p>}</article>})}</div></div></section>
+   <section id="contact" className="bg-[#f4efff] px-5 py-20"><div className="mx-auto grid max-w-[1180px] items-center gap-8 rounded-[36px] bg-[#2b105f] p-8 text-white md:grid-cols-[1fr_auto] md:p-12"><div><p className="text-xs font-black tracking-[.22em] text-[#cbb9ee]">FREE CONSULT</p><h2 className="mt-4 text-4xl font-black">우리 아이에게 맞는<br/>수업 방향을 확인하세요</h2><p className="mt-5 max-w-2xl leading-7 text-white/70">학생의 현재 상황과 희망 과목을 확인한 뒤 상담 가능한 범위에서 안내합니다.</p></div><OpenConsultationButton className="rounded-full bg-white px-8 py-4 font-black text-[#2b105f]">무료 상담 신청</OpenConsultationButton></div></section>
+   <section id="nationwide-region-links" className="scroll-mt-28 border-b border-[#e8e0f5] px-5 py-20"><div className="mx-auto max-w-[1280px]"><div className="flex flex-wrap items-end justify-between gap-5"><Heading eyebrow="REGIONAL LESSONS" title="전국 지역별 수업" text="원하는 지역을 선택해 우리 아이에게 맞는 1:1 과외를 알아보세요." align="left"/><Link href="/regions" className="inline-flex items-center gap-2 text-sm font-black text-[#6736c8]">전국 지역 전체 보기 <ArrowRight className="h-4 w-4"/></Link></div><div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">{navigationRegions.map(r=><Link key={r.slug} href={`/regions/${r.slug}`} className="flex h-11 items-center justify-center rounded-xl border border-[#dccffc] bg-white px-3 text-center text-sm font-black text-[#452080] transition hover:border-[#6736c8] hover:bg-[#f4efff]">{r.menuName}</Link>)}</div></div></section>
+  </main><SiteFooter/>
+ </div>
+}
+
+export function LearningReviewsSection(){
+ const reviewsRef=useRef<HTMLDivElement>(null);
+ const [isPaused,setIsPaused]=useState(false);
+ const moveReviews=(direction:-1|1)=>reviewsRef.current?.scrollBy({left:direction*396,behavior:"smooth"});
+ useEffect(()=>{
+  if(isPaused||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const timer=window.setInterval(()=>{
+   const list=reviewsRef.current;
+   if(!list)return;
+   const atEnd=list.scrollLeft+list.clientWidth>=list.scrollWidth-12;
+   if(atEnd)list.scrollTo({left:0,behavior:"smooth"});
+   else list.scrollBy({left:396,behavior:"smooth"});
+  },3800);
+  return()=>window.clearInterval(timer);
+ },[isPaused]);
+ return <section id="reviews" className="scroll-mt-28 overflow-hidden bg-[#faf8ff] px-5 py-20">
+  <div className="mx-auto max-w-[1280px]">
+   <Heading eyebrow="LEARNING REVIEWS" title="학습후기" text="학년과 지역, 과목은 달라도 학생에게 맞는 학습 흐름을 찾으며 달라진 행동을 살펴보세요."/>
+   <div className="mt-8 flex items-center justify-between gap-4">
+    <p className="max-w-2xl text-sm leading-6 text-slate-500">현재 카드는 실제 후기 데이터 연결 전 디자인 예시이며, 개인정보를 가린 형식으로 구성했습니다.</p>
+    <div className="hidden shrink-0 gap-2 sm:flex">
+     <button type="button" onClick={()=>moveReviews(-1)} aria-label="이전 학습후기 보기" className="grid h-12 w-12 place-items-center rounded-full border border-[#d9cdf3] bg-white text-[#6736c8] transition hover:border-[#6736c8] hover:bg-[#f1ebff]"><ChevronLeft className="h-5 w-5"/></button>
+     <button type="button" onClick={()=>moveReviews(1)} aria-label="다음 학습후기 보기" className="grid h-12 w-12 place-items-center rounded-full bg-[#6736c8] text-white shadow-[0_10px_28px_rgba(103,54,200,.24)] transition hover:bg-[#5428ad]"><ChevronRight className="h-5 w-5"/></button>
+    </div>
+   </div>
+   <div ref={reviewsRef} onMouseEnter={()=>setIsPaused(true)} onMouseLeave={()=>setIsPaused(false)} onFocusCapture={()=>setIsPaused(true)} onBlurCapture={()=>setIsPaused(false)} role="region" aria-label="학습후기 구성 예시 15개 자동 가로 목록" className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    {learningReviews.map(({type,title,body,meta},index)=>{const profile=reviewProfiles[index];return <article data-review-card key={`${meta}-${title}`} className="flex min-h-[330px] min-w-[84vw] snap-start flex-col rounded-[24px] border border-[#dddfea] bg-white p-6 shadow-[0_14px_36px_rgba(51,30,88,.07)] sm:min-w-[360px] lg:min-w-[380px]">
+     <div className="flex items-center justify-between gap-3"><span className="text-lg font-black tracking-[.06em] text-[#F59E0B]" aria-label={`별점 예시 ${profile.rating}점`}>★★★★★ <b className="ml-1 text-sm tracking-normal text-[#17131d]">{profile.rating}</b></span><span className="rounded-full bg-[#f1ebff] px-3 py-1.5 text-[11px] font-black text-[#6736c8]">후기 구성 예시</span></div>
+     <div className="mt-6 flex items-center justify-between gap-3"><span className="text-xs font-black text-[#6736c8]">{type}</span><span className="text-xs font-bold text-slate-400">{String(index+1).padStart(2,"0")} / 15</span></div>
+     <h3 className="mt-5 text-xl font-black leading-8 text-[#211629]">{title}</h3>
+     <p className="mt-4 flex-1 text-[15px] font-medium leading-7 text-slate-600">{body}</p>
+     <div className="mt-6 border-t border-dashed border-[#dddfea] pt-5 text-sm font-black text-[#211629]">{profile.profile}<span className="mt-1 block text-xs font-bold text-slate-400">{meta}</span></div>
+    </article>})}
+   </div>
+   <p className="text-center text-xs font-bold text-slate-400 sm:hidden">옆으로 밀어 다양한 학습후기를 확인하세요</p>
+  </div>
+ </section>
+}
+
+export function StudyhighClassMethods({ regionName }: { regionName?: string }) {
+ return (
    <section className="overflow-hidden bg-[#fbf9ff] px-5 py-20 md:py-24">
     <div className="mx-auto max-w-[1180px]">
-     <Heading eyebrow="CLASS METHODS" title="아이에게 맞는 수업 방식" text="같은 1:1 수업도 아이가 집중하는 방식과 필요한 도움에 따라 더 잘 맞는 환경이 다릅니다."/>
+     <Heading eyebrow="CLASS METHODS" title={regionName ? `${regionName}과외, 아이에게 맞는 수업 방식` : "아이에게 맞는 수업 방식"} text="같은 1:1 수업도 아이가 집중하는 방식과 필요한 도움에 따라 더 잘 맞는 환경이 다릅니다."/>
      <div className="mt-12 grid gap-6 lg:grid-cols-2">
       <article className="overflow-hidden rounded-[32px] border border-[#eadcc5] bg-white shadow-[0_20px_60px_rgba(64,42,24,.08)]">
        <div className="relative aspect-[4/3] overflow-hidden">
@@ -118,51 +168,7 @@ export default function StudyhighRenewalPreview({preview=true}:{preview?:boolean
      <p className="mx-auto mt-7 max-w-3xl text-center text-sm leading-6 text-slate-500">수업 방식과 녹화 가능 여부는 학생의 일정, 지역, 선생님 배정 조건과 사용하는 수업 환경에 따라 상담 후 안내합니다.</p>
     </div>
    </section>
-   <StudyhighHomeSection name="reviews" />
-   <section id="faq" className="scroll-mt-28 px-5 py-20"><div className="mx-auto max-w-[980px]"><Heading eyebrow="FAQ" title="스터디하이 자주 묻는 질문" text="과외를 시작하기 전 궁금한 내용을 확인해 보세요."/><div className="mt-10 space-y-3">{renewalFaqs.map(([q,a],i)=>{const open=openFaq===i;return <article key={q} className={`overflow-hidden rounded-2xl border ${open?"border-[#cdbaf5] bg-[#f4efff]":"border-[#e7def6] bg-white"}`}><button onClick={()=>setOpenFaq(open?null:i)} className="flex w-full items-center justify-between gap-4 p-5 text-left text-base font-black sm:p-6 sm:text-lg" aria-expanded={open}><span>{i+1}. {q}</span><ChevronDown className={`h-5 w-5 shrink-0 text-[#6736c8] transition ${open?"rotate-180":""}`}/></button>{open&&<p className="px-5 pb-6 text-sm font-medium leading-7 text-[#5e5668] sm:px-6 sm:text-base">{a}</p>}</article>})}</div></div></section>
-   <section id="contact" className="bg-[#f4efff] px-5 py-20"><div className="mx-auto grid max-w-[1180px] items-center gap-8 rounded-[36px] bg-[#2b105f] p-8 text-white md:grid-cols-[1fr_auto] md:p-12"><div><p className="text-xs font-black tracking-[.22em] text-[#cbb9ee]">FREE CONSULT</p><h2 className="mt-4 text-4xl font-black">우리 아이에게 맞는<br/>수업 방향을 확인하세요</h2><p className="mt-5 max-w-2xl leading-7 text-white/70">학생의 현재 상황과 희망 과목을 확인한 뒤 상담 가능한 범위에서 안내합니다.</p></div><OpenConsultationButton className="rounded-full bg-white px-8 py-4 font-black text-[#2b105f]">무료 상담 신청</OpenConsultationButton></div></section>
-   <section id="nationwide-region-links" className="scroll-mt-28 border-b border-[#e8e0f5] px-5 py-20"><div className="mx-auto max-w-[1280px]"><div className="flex flex-wrap items-end justify-between gap-5"><Heading eyebrow="REGIONAL LESSONS" title="전국 지역별 수업" text="원하는 지역을 선택해 우리 아이에게 맞는 1:1 과외를 알아보세요." align="left"/><Link href="/regions" className="inline-flex items-center gap-2 text-sm font-black text-[#6736c8]">전국 지역 전체 보기 <ArrowRight className="h-4 w-4"/></Link></div><div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">{navigationRegions.map(r=><Link key={r.slug} href={`/regions/${r.slug}`} className="flex h-11 items-center justify-center rounded-xl border border-[#dccffc] bg-white px-3 text-center text-sm font-black text-[#452080] transition hover:border-[#6736c8] hover:bg-[#f4efff]">{r.menuName}</Link>)}</div></div></section>
-  </main><SiteFooter/>
- </div>
-}
-
-export function LearningReviewsSection(){
- const reviewsRef=useRef<HTMLDivElement>(null);
- const [isPaused,setIsPaused]=useState(false);
- const moveReviews=(direction:-1|1)=>reviewsRef.current?.scrollBy({left:direction*396,behavior:"smooth"});
- useEffect(()=>{
-  if(isPaused||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const timer=window.setInterval(()=>{
-   const list=reviewsRef.current;
-   if(!list)return;
-   const atEnd=list.scrollLeft+list.clientWidth>=list.scrollWidth-12;
-   if(atEnd)list.scrollTo({left:0,behavior:"smooth"});
-   else list.scrollBy({left:396,behavior:"smooth"});
-  },3800);
-  return()=>window.clearInterval(timer);
- },[isPaused]);
- return <section id="reviews" className="scroll-mt-28 overflow-hidden bg-[#faf8ff] px-5 py-20">
-  <div className="mx-auto max-w-[1280px]">
-   <Heading eyebrow="LEARNING REVIEWS" title="학습후기" text="학년과 지역, 과목은 달라도 학생에게 맞는 학습 흐름을 찾으며 달라진 행동을 살펴보세요."/>
-   <div className="mt-8 flex items-center justify-between gap-4">
-    <p className="max-w-2xl text-sm leading-6 text-slate-500">현재 카드는 실제 후기 데이터 연결 전 디자인 예시이며, 개인정보를 가린 형식으로 구성했습니다.</p>
-    <div className="hidden shrink-0 gap-2 sm:flex">
-     <button type="button" onClick={()=>moveReviews(-1)} aria-label="이전 학습후기 보기" className="grid h-12 w-12 place-items-center rounded-full border border-[#d9cdf3] bg-white text-[#6736c8] transition hover:border-[#6736c8] hover:bg-[#f1ebff]"><ChevronLeft className="h-5 w-5"/></button>
-     <button type="button" onClick={()=>moveReviews(1)} aria-label="다음 학습후기 보기" className="grid h-12 w-12 place-items-center rounded-full bg-[#6736c8] text-white shadow-[0_10px_28px_rgba(103,54,200,.24)] transition hover:bg-[#5428ad]"><ChevronRight className="h-5 w-5"/></button>
-    </div>
-   </div>
-   <div ref={reviewsRef} onMouseEnter={()=>setIsPaused(true)} onMouseLeave={()=>setIsPaused(false)} onFocusCapture={()=>setIsPaused(true)} onBlurCapture={()=>setIsPaused(false)} role="region" aria-label="학습후기 구성 예시 15개 자동 가로 목록" className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-    {learningReviews.map(({type,title,body,meta},index)=>{const profile=reviewProfiles[index];return <article data-review-card key={`${meta}-${title}`} className="flex min-h-[330px] min-w-[84vw] snap-start flex-col rounded-[24px] border border-[#dddfea] bg-white p-6 shadow-[0_14px_36px_rgba(51,30,88,.07)] sm:min-w-[360px] lg:min-w-[380px]">
-     <div className="flex items-center justify-between gap-3"><span className="text-lg font-black tracking-[.06em] text-[#F59E0B]" aria-label={`별점 예시 ${profile.rating}점`}>★★★★★ <b className="ml-1 text-sm tracking-normal text-[#17131d]">{profile.rating}</b></span><span className="rounded-full bg-[#f1ebff] px-3 py-1.5 text-[11px] font-black text-[#6736c8]">후기 구성 예시</span></div>
-     <div className="mt-6 flex items-center justify-between gap-3"><span className="text-xs font-black text-[#6736c8]">{type}</span><span className="text-xs font-bold text-slate-400">{String(index+1).padStart(2,"0")} / 15</span></div>
-     <h3 className="mt-5 text-xl font-black leading-8 text-[#211629]">{title}</h3>
-     <p className="mt-4 flex-1 text-[15px] font-medium leading-7 text-slate-600">{body}</p>
-     <div className="mt-6 border-t border-dashed border-[#dddfea] pt-5 text-sm font-black text-[#211629]">{profile.profile}<span className="mt-1 block text-xs font-bold text-slate-400">{meta}</span></div>
-    </article>})}
-   </div>
-   <p className="text-center text-xs font-bold text-slate-400 sm:hidden">옆으로 밀어 다양한 학습후기를 확인하세요</p>
-  </div>
- </section>
+ );
 }
 
 function Heading({eyebrow,title,text,align="center"}:{eyebrow:string;title:string;text?:string;align?:"center"|"left"}){return <div className={align==="center"?"text-center":"text-left"}><p className="text-xs font-black tracking-[.22em] text-[#7c3aed]">{eyebrow}</p><h2 className="mt-4 text-4xl font-black leading-tight md:text-5xl">{title}</h2>{text&&<p className={`mt-5 text-base leading-7 text-slate-600 ${align==="center"?"mx-auto max-w-2xl":"max-w-2xl"}`}>{text}</p>}</div>}

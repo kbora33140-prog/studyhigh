@@ -15,6 +15,6 @@ export async function GET(request: Request) {
         <span style={{ background: "#e8d8ff", color: "#261344", borderRadius: 18, padding: "10px 22px", fontSize: 36 }}>학습 관리</span>
       </div>
     </div>,
-    { width: 1200, height: 630, fonts: [{ name: "Noto Sans KR", data: font, weight: 700 }], headers: { "X-Robots-Tag": "noindex" } },
+    { width: 1200, height: 630, fonts: [{ name: "Noto Sans KR", data: font, weight: 700 }], headers: { "Cache-Control": "public, max-age=3600" } },
   );
 }

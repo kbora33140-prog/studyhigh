@@ -29,7 +29,18 @@ const goals = ["내신대비", "수행평가", "정시대비", "검정고시", "
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
+const requiredFields = ["이름", "연락처", "지역", "학년", "희망 과목"];
+function hasRequiredFields(data: FormData) {
+  return requiredFields.every((name) => String(data.get(name) ?? "").trim()) &&
+    data.get("개인정보 수집 이용 동의") === "동의";
+}
+
+function RequiredMark() {
+  return <span className="ml-1 text-xs font-bold text-red-700">필수</span>;
+}
+
 export function ConsultationModal() {
+  const [canSubmit, setCanSubmit] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
@@ -40,10 +51,14 @@ export function ConsultationModal() {
       setPrefill((event as CustomEvent<ConsultationPrefill>).detail || {});
       setIsOpen(true);
       setSubmitState("idle");
+      setCanSubmit(false);
       setMessage("");
     };
 
     window.addEventListener("studyhigh:open-consultation", openModal);
+    if (process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).has("consultation-preview")) {
+      openModal(new Event("studyhigh:open-consultation"));
+    }
 
     return () => {
       window.removeEventListener("studyhigh:open-consultation", openModal);
@@ -72,6 +87,14 @@ export function ConsultationModal() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    if (!hasRequiredFields(formData) || submitState === "submitting") return;
+    if (process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).has("consultation-preview")) {
+      setMessage("미리보기에서 필수 항목 검사를 통과했습니다. 신청 정보는 전송되지 않았습니다.");
+      setSubmitState("success");
+      return;
+    }
 
     const scriptUrl = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
 
@@ -80,8 +103,6 @@ export function ConsultationModal() {
       setMessage("Google Apps Script URL이 아직 설정되지 않았습니다.");
       return;
     }
-
-    const formData = new FormData(event.currentTarget);
 
     if (String(formData.get("website") || "").trim()) {
       return;
@@ -105,7 +126,8 @@ export function ConsultationModal() {
         body,
       });
 
-      event.currentTarget.reset();
+      form.reset();
+      setCanSubmit(false);
       setSubmitState("success");
       setMessage("상담 요청을 전송했습니다. 실제 접수 여부는 담당자 연락으로 확인해 주세요.");
     } catch {
@@ -156,7 +178,7 @@ export function ConsultationModal() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-7 grid gap-4">
+        <form onSubmit={handleSubmit} onChange={(event) => setCanSubmit(hasRequiredFields(new FormData(event.currentTarget)))} className="mt-7 grid gap-4">
           <input
             name="website"
             tabIndex={-1}
@@ -172,8 +194,8 @@ export function ConsultationModal() {
             <FormInput label="학교명" name="학교명" placeholder="학교명을 입력하세요" />
             <FormSelect label="학년" name="학년" options={grades} required defaultValue={prefill.grade} />
             <FormSelect label="희망 과목" name="희망 과목" options={subjects} required defaultValue={prefill.subject} />
-            <FormSelect label="수업 방식" name="수업 방식" options={classTypes} required />
-            <FormSelect label="요청 수업" name="요청 수업" options={goals} required />
+            <FormSelect label="수업 방식" name="수업 방식" options={classTypes} />
+            <FormSelect label="요청 수업" name="요청 수업" options={goals} />
           </div>
 
           <label className="grid gap-2 text-sm font-bold text-black">
@@ -194,7 +216,7 @@ export function ConsultationModal() {
               required
               className="mt-1 h-4 w-4 accent-[#6736C8]"
             />
-            <span>상담 안내를 위한 개인정보 수집·이용에 동의합니다. 입력한 정보는 상담 목적으로만 사용됩니다.</span>
+            <span>상담 안내를 위한 개인정보 수집·이용에 동의합니다. 입력한 정보는 상담 목적으로만 사용됩니다. <RequiredMark /></span>
           </label>
 
           {message ? (
@@ -209,9 +231,11 @@ export function ConsultationModal() {
             </p>
           ) : null}
 
+          <p id="consultation-requirements" className="text-center text-sm font-bold text-[#403A48]">필수 항목을 모두 작성하고 개인정보 수집·이용에 동의해야 신청할 수 있습니다.</p>
           <button
             type="submit"
-            disabled={submitState === "submitting"}
+            aria-describedby="consultation-requirements"
+            disabled={!canSubmit || submitState === "submitting"}
             className="mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#2b105f] px-7 text-base font-black text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-black disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitState === "submitting" ? (
@@ -242,7 +266,7 @@ function FormInput({
 }) {
   return (
     <label className="grid gap-2 text-sm font-bold text-black">
-      {label}
+      <span>{label}{required && <RequiredMark />}</span>
       <input
         name={name}
         placeholder={placeholder}
@@ -269,7 +293,7 @@ function FormSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm font-bold text-black">
-      {label}
+      <span>{label}{required && <RequiredMark />}</span>
       <select
         name={name}
         required={required}

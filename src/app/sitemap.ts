@@ -9,12 +9,14 @@ import { consolidatedTutoringRecords } from "@/lib/consolidatedTutoring";
 import { isNumericTutoringAlias } from "@/lib/regionNormalization";
 import { nationalTutoringRecords } from "@/lib/nationalTutoring";
 import schoolSeoSitemapPaths from "@/data/school-seo-sitemap.json";
+import { sheetTutoringPaths } from "@/lib/sheetTutoringData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://studyhigh.co.kr";
   const daejeonRegion = searchRegions.find((region) => region.slug === "daejeon");
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
+    ...sheetTutoringPaths.map(path => ({ url: baseUrl + path })),
     {
       url: baseUrl,
       lastModified: new Date(),
@@ -149,4 +151,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         )
       : []),
   ];
+  const unique = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of entries) {
+    if (!unique.has(entry.url)) unique.set(entry.url, entry);
+  }
+  return [...unique.values()];
 }
