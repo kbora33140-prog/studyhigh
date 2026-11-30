@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: RegionPageProps): Promise<Met
     title: `${region.name} 과외 | ${region.name} 방문과외·화상과외`,
     description: `${region.name} 지역 전과목과외, 수학과외, 영어과외, 국어과외, 과학과외, 검정고시과외를 스터디하이 1:1 맞춤과외로 상담하세요.`,
     alternates: { canonical: `/regions/${region.slug}` },
+    openGraph: { images: [{ url: `/region-og/${region.slug}?v=2`, width: 1200, height: 630, alt: `${region.name} 1:1 맞춤 과외 · 학습 관리` }] },
   };
 }
 
