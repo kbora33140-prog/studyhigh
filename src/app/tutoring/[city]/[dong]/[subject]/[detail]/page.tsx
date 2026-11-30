@@ -59,9 +59,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: record.seo.canonical,
       type: "website",
       images: [{
-        url: record.seo.ogImage,
+        url: ("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle)),
         width: 1200,
-        height: 1200,
+        height: 630,
         alt: record.image.alt,
       }],
     },
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: record.seo.ogTitle,
       description: record.seo.ogDescription,
-      images: [record.seo.ogImage],
+      images: [("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle))],
     },
   };
 }

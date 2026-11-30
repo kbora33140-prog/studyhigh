@@ -42,9 +42,11 @@ export const metadata: Metadata = {
     siteName: "스터디하이",
     locale: "ko_KR",
     type: "website",
+    images: [{ url: "/preview/sheet-og?v=3&title=스터디하이%201%3A1%20맞춤%20과외", width: 1200, height: 630, alt: "스터디하이 1:1 맞춤 과외 · 학습 관리" }],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/preview/sheet-og?v=3&title=스터디하이%201%3A1%20맞춤%20과외"],
     title: "스터디하이 | 프리미엄 1:1 맞춤 교육",
     description:
       "무료 상담으로 아이에게 맞는 선생님과 학습 방향을 확인하세요.",

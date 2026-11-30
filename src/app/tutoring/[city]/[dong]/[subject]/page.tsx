@@ -77,13 +77,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: searchDescription,
       url: canonicalUrl,
       type: "website",
-      images: [{ url: thumbnail, width: 1200, height: 1200, alt: imageAlt }],
+      images: [{ url: ("/preview/sheet-og?v=3&title=" + encodeURIComponent(searchTitle)), width: 1200, height: 630, alt: imageAlt }],
     },
     twitter: {
       card: "summary_large_image",
       title: searchTitle,
       description: searchDescription,
-      images: [thumbnail],
+      images: [("/preview/sheet-og?v=3&title=" + encodeURIComponent(searchTitle))],
     },
   };
 }

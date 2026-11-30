@@ -30,9 +30,9 @@ export function metadataForNationwideStaticRoute(route: NationwideStaticRoute): 
       url: record.seo.canonical,
       title: record.seo.ogTitle,
       description: record.seo.ogDescription,
-      images: [{ url: record.seo.ogImage, width: 1200, height: 1200, alt: record.image.alt, type: "image/webp" }],
+      images: [{ url: ("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle)), width: 1200, height: 630, alt: record.image.alt, type: "image/png" }],
     },
-    twitter: { card: "summary_large_image", title: record.seo.ogTitle, description: record.seo.ogDescription, images: [record.seo.ogImage] },
+    twitter: { card: "summary_large_image", title: record.seo.ogTitle, description: record.seo.ogDescription, images: [("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle))] },
   };
 }
 

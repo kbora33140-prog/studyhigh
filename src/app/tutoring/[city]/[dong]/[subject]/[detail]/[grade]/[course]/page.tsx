@@ -18,7 +18,7 @@ function recordFor(params: Awaited<Props["params"]>) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const record = recordFor(await params);
   if (!record) return {};
-  return { title: { absolute: record.seo.title }, description: record.seo.description, keywords: record.seo.keywords, alternates: { canonical: record.seo.canonical }, openGraph: { type: "website", url: record.seo.canonical, title: record.seo.ogTitle, description: record.seo.ogDescription, images: [{ url: record.seo.ogImage, width: 1200, height: 1200, alt: record.image.alt, type: "image/webp" }] }, twitter: { card: "summary_large_image", title: record.seo.ogTitle, description: record.seo.ogDescription, images: [record.seo.ogImage] } };
+  return { title: { absolute: record.seo.title }, description: record.seo.description, keywords: record.seo.keywords, alternates: { canonical: record.seo.canonical }, openGraph: { type: "website", url: record.seo.canonical, title: record.seo.ogTitle, description: record.seo.ogDescription, images: [{ url: ("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle)), width: 1200, height: 630, alt: record.image.alt, type: "image/png" }] }, twitter: { card: "summary_large_image", title: record.seo.ogTitle, description: record.seo.ogDescription, images: [("/preview/sheet-og?v=3&title=" + encodeURIComponent(record.seo.ogTitle))] } };
 }
 
 export default async function NationwideTutoringPage({ params }: Props) {

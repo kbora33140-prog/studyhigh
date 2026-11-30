@@ -101,6 +101,7 @@ export const metadata: Metadata = {
       "전국 지역별 방문과외와 화상과외를 시군구, 동면읍, 학교, 학년, 희망 과목, 요청사항 기준으로 찾는 1:1 맞춤수업 페이지입니다.",
     url: "/regions",
     type: "website",
+    images: [{ url: "/preview/sheet-og?v=3&title=전국%20지역별%201%3A1%20맞춤%20과외", width: 1200, height: 630, alt: "전국 지역별 1:1 맞춤 과외 · 학습 관리" }],
   },
 };
 

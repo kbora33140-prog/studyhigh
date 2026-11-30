@@ -104,7 +104,7 @@ export async function generateMetadata({
         `${dong} ${grade.name} 학생을 위한 ${subjectKeyword} 상담 페이지입니다. 학생 수준과 목표에 맞춰 수업 방향을 제안합니다.`,
       url: canonical,
       type: "article",
-      images: [{ url: articleImage, width: 1200, height: 1200, alt: pageKeyword }],
+      images: [{ url: ("/preview/sheet-og?v=3&title=" + encodeURIComponent(pageKeyword)), width: 1200, height: 630, alt: pageKeyword }],
     },
     twitter: {
       card: "summary_large_image",
@@ -112,7 +112,7 @@ export async function generateMetadata({
       description:
         article?.metaDescription ||
         `${dong} ${grade.name} ${subjectKeyword} 1:1 맞춤수업 상담`,
-      images: [articleImage],
+      images: [("/preview/sheet-og?v=3&title=" + encodeURIComponent(pageKeyword))],
     },
     other: {
       thumbnail: articleImage,
