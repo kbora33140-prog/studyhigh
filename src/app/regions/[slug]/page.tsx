@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/Marketing";
 import { getRegionBySlug, regions } from "@/lib/regions";
 import { regionGuide } from "@/lib/regionGuide";
 import { regionEditorial } from "@/lib/regionEditorial";
-import { regionStudyPlans } from "@/lib/regionStudyPlans";
+import { RegionEducationGuide } from "@/components/RegionEducationGuide";
 import { relatedSubjects } from "@/lib/relatedTutoringLinks";
 import { StudyhighHomeSection } from "@/components/StudyhighHomeSection";
 import { RegionalLearningScenarios } from "@/components/RegionalLearningScenarios";
@@ -51,7 +51,6 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
   if (!region) notFound();
   const guide = regionGuide[slug];
   const unit = regionAreaUnit(slug);
-  const studyPlan = regionStudyPlans[slug];
   const areaLinks = slug === "sejong"
     ? sejongNeighborhoods.map(name => ({ name, href: `/regions/sejong/sejong/${slugifyKorean(name)}`, dongs: [] as string[] }))
     : [...region.districts, ...getAdditionalAreas(slug)].filter(area => area.name.endsWith(unit)).map(area => ({
@@ -80,31 +79,7 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
           </div>
         </section>
 
-        {guide && <section id="region-schools" className="border-b border-[#e7dff4] px-5 py-16">
-          <div className="mx-auto max-w-7xl">
-            <h2 className="text-3xl font-black">{region.name} 교육 생활권과 학교</h2>
-            <p className="mt-4 text-lg font-bold text-[#422376]">{guide.areas}</p>
-            <p className="mt-3 max-w-3xl leading-7 text-slate-800">{guide.description}</p>
-            <dl className="mt-7 grid gap-3 sm:grid-cols-3">
-              {guide.schools.map((school, i) => <div key={school} className="rounded-2xl bg-[#f7f4ff] p-5">
-                <dt className="text-sm font-bold text-[#6736c8]">{["초등학교", "중학교", "고등학교"][i]} 예시</dt>
-                <dd className="mt-2 font-bold">{school}</dd>
-              </div>)}
-            </dl>
-            <p className="mt-4 text-sm text-slate-700">학교명은 교육부 나이스 학교기본정보를 바탕으로 지역 내 학교의 예시를 안내합니다.</p>
-          </div>
-        </section>}
-        {studyPlan && <section className="bg-[#f7f4ff] px-5 py-16" aria-labelledby="region-study-plan">
-          <div className="mx-auto max-w-7xl">
-            <h2 id="region-study-plan" className="text-3xl font-black">{region.name} 초·중·고 공부법</h2>
-            <div className="mt-7 grid gap-4 md:grid-cols-3">
-              {studyPlan.map((answer, i) => <article key={answer} className="rounded-2xl border border-[#e7dff4] bg-white p-6">
-                <h3 className="text-lg font-black text-[#422376]">{["초등학생은 어떤 습관부터 만들까요?", "중학생은 내신을 어떻게 준비할까요?", "고등학생은 취약점을 어떻게 찾을까요?"][i]}</h3>
-                <p className="mt-3 break-keep leading-7 text-slate-800">{answer}</p>
-              </article>)}
-            </div>
-          </div>
-        </section>}
+        <RegionEducationGuide slug={slug} regionName={region.name} />
         <section className="bg-white py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <h2 className="text-3xl font-black tracking-normal sm:text-5xl">

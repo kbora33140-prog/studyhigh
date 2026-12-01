@@ -8,6 +8,8 @@ import { StudyhighHomeSection } from "@/components/StudyhighHomeSection";
 import { StudyhighClassMethods } from "@/components/StudyhighRenewalPreview";
 import { RegionalLearningScenarios } from "@/components/RegionalLearningScenarios";
 import { relatedSubjects } from "@/lib/relatedTutoringLinks";
+import { educationRegionSlug, RegionEducationGuide } from "@/components/RegionEducationGuide";
+import { getRegionBySlug } from "@/lib/regions";
 import { sheetTutoringRows as rows } from "@/lib/sheetTutoringData";
 
 const byPath = new Map(rows.map(row => [row[0], row]));
@@ -37,6 +39,7 @@ export async function SheetTutoringPages({ searchParams, published = false }: Pr
   if (path && !byPath.has(path)) notFound();
   const row = path ? byPath.get(path) : undefined;
   const place = row ? row[2].trim().split(/\s+/).at(-1) || row[2] : "";
+  const province = row ? getRegionBySlug(educationRegionSlug(row[2])) : undefined;
   const guides = [
     ["self-study", "자기주도학습", "수업이 없는 날에는 목표를 하나 정하고 끝낸 범위와 다음 질문을 기록해 보세요."],
     ["learning-care", "학습관리", "지난 과제를 확인하고 틀린 이유와 다시 풀 날짜를 정합니다."],
@@ -90,6 +93,7 @@ export async function SheetTutoringPages({ searchParams, published = false }: Pr
           </div>
           {row[15] && <div className="mt-6 rounded-2xl bg-[#f4efff] p-6"><h2 className="!text-xl font-black">{row[5]} 공부법</h2><p className="mt-3 leading-7">{row[15]}</p></div>}
         </section>
+        {province && <RegionEducationGuide slug={province.slug} regionName={province.name} schoolName={row[3]} focus={row[15]} local={{ address: row[2], place, grade: row[4], subject: row[5] }} />}
         <StudyhighHomeSection name="why" />
         <StudyhighHomeSection name="change" />
         <StudyhighHomeSection name="matching" />
