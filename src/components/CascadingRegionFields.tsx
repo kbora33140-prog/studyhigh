@@ -270,9 +270,10 @@ export function CascadingRegionFields({ regions }: { regions: Region[] }) {
   return (
     <>
       <label className="grid gap-2 text-sm font-bold text-black">
-        시·도
+        <span>시·도 <span className="ml-1 text-xs font-bold text-red-700">(필수)</span></span>
         <select
           name="region"
+          required
           value={regionSlug}
           onChange={(event) => {
             setRegionSlug(event.target.value);
@@ -293,9 +294,10 @@ export function CascadingRegionFields({ regions }: { regions: Region[] }) {
       </label>
 
       <label className="grid gap-2 text-sm font-bold text-black">
-        시·군·구
+        <span>시·군·구 <span className="ml-1 text-xs font-bold text-red-700">(필수)</span></span>
         <select
           name="district"
+          required
           value={districtSlug}
           onChange={(event) => {
             setDistrictSlug(event.target.value);

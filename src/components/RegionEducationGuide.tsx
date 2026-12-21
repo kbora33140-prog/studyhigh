@@ -1,3 +1,4 @@
+import { getDistrictSchools } from "@/lib/districtSchools";
 import { regionGuide } from "@/lib/regionGuide";
 import { regionStudyPlans } from "@/lib/regionStudyPlans";
 import { localSchoolExamples } from "@/data/localSchoolExamples";
@@ -14,12 +15,13 @@ export function educationRegionSlug(address: string) {
   return provinceNames[address.trim().split(/\s+/)[0]];
 }
 
-export function RegionEducationGuide({ slug, regionName, schoolName, focus, local }: {
-  slug: string; regionName: string; schoolName?: string; focus?: string;
+export function RegionEducationGuide({ slug, regionName, headingName = regionName, schoolName, focus, local, districtName }: {
+  slug: string; regionName: string; headingName?: string; schoolName?: string; focus?: string; districtName?: string;
   local?: { address: string; place: string; grade: string; subject: string };
 }) {
   const guide = regionGuide[slug];
   const studyPlan = regionStudyPlans[slug];
+  const districtSchools = districtName ? getDistrictSchools(slug, districtName) : [];
   const level = local?.grade.trim().replace(/학교|\s.*/g, "") ?? "";
   const nearby = localSchoolExamples[[local?.address, level, schoolName].join("|")] ?? [];
   const schools = schoolName && !nearby.some(([name]) => name === schoolName)
@@ -38,9 +40,9 @@ export function RegionEducationGuide({ slug, regionName, schoolName, focus, loca
   return <>
         {guide && <section id="region-schools" aria-labelledby="region-schools-title" className="!bg-[#f7f4fc] scroll-mt-24 border-b border-[#e7dff4] px-5 py-16">
           <div className="mx-auto max-w-7xl">
-            <h2 id="region-schools-title" className="text-3xl font-black">{local ? `${local.place} 교육 생활권과 ${level}학교 안내` : `${regionName} 교육 생활권과 학교`}</h2>
-            <p className="mt-4 text-lg font-bold text-[#422376]">{local?.address ?? guide.areas}</p>
-            <p className="mt-3 max-w-3xl leading-7 text-slate-800">{guide.description}</p>
+            <h2 id="region-schools-title" className="text-3xl font-black">{local ? `${local.place} 교육 생활권과 ${level}학교 안내` : districtName ? `${regionName} ${districtName} 교육 생활권과 학교` : `${regionName} 교육 생활권과 학교`}</h2>
+            <p className="mt-4 text-lg font-bold text-[#422376]">{local?.address ?? (districtName ? [...new Set(districtSchools.map(school => school.town).filter(Boolean))].slice(0, 12).join(" · ") || districtName : guide.areas)}</p>
+            <p className="mt-3 max-w-3xl leading-7 text-slate-800">{districtName ? `${regionName} ${districtName} 소재 초·중·고 학교를 학교급별로 확인하고, 통학 일정과 학교별 평가계획에 맞춰 공부 계획을 세워보세요.` : guide.description}</p>
             {local ? <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {schools.map(([name, town], i) => <article key={name} className="rounded-2xl border border-[#e7dff4] bg-white p-5">
                 <h3 className="font-black">{name}</h3>
@@ -52,6 +54,16 @@ export function RegionEducationGuide({ slug, regionName, schoolName, focus, loca
                 ][i]}</p>
               </article>)}
               {schools.length === 0 && <p className="text-sm leading-7">이 생활권에서 해당 학년의 학교를 확인하지 못했습니다. 학교명과 최신 교과별 평가계획은 학교알리미에서 확인할 수 있습니다.</p>}
+            </div> : districtName ? <div className="mt-7 grid gap-3 md:grid-cols-3">
+              {([["elementary", "초등학교"], ["middle", "중학교"], ["high", "고등학교"]] as const).map(([level, label]) => {
+                const matching = districtSchools.filter(school => school.level === level);
+                return <article key={level} className="rounded-2xl border border-[#e7dff4] bg-white p-5">
+                  <h3 className="font-black text-[#422376]">{label} · {matching.length}곳</h3>
+                  {matching.length ? <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-2">
+                    {matching.map(school => <li key={school.name} className="border-b border-violet-100 pb-2 text-sm"><span className="font-bold">{school.name}</span>{school.town && <span className="ml-2 text-slate-700">{school.town}</span>}</li>)}
+                  </ul> : <p className="mt-3 text-sm">현재 자료에서 해당 학교급을 확인하지 못했습니다.</p>}
+                </article>;
+              })}
             </div> : <dl className="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-5">
               {guide.schools.map((school, i) => <div key={school} className="min-w-0 p-5">
                 <dt className="text-sm font-bold text-[#6736c8]">{["초등학교", "중학교", "고등학교"][i]} 예시</dt>
@@ -63,7 +75,7 @@ export function RegionEducationGuide({ slug, regionName, schoolName, focus, loca
         </section>}
         {studyPlan && <section className="!bg-white px-5 py-16" aria-labelledby="region-study-plan">
           <div className="mx-auto max-w-7xl">
-            <h2 id="region-study-plan" className="text-3xl font-black">{local ? `${localTitle} 공부법` : `${regionName} 초·중·고 공부법`}</h2>
+            <h2 id="region-study-plan" className="text-3xl font-black">{local ? `${localTitle} 공부법` : `${headingName} 초·중·고 공부법`}</h2>
             {focus && <p className="mt-4 max-w-3xl leading-7 text-slate-800">{focus}</p>}
             <div className="mt-7 grid gap-4 md:grid-cols-3">
               {local ? localPlans.map(([question, answer]) => <article key={question} className="rounded-2xl border border-[#e7dff4] bg-white p-6">

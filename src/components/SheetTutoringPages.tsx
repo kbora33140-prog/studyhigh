@@ -1,13 +1,12 @@
+import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/Marketing";
 import { OpenConsultationButton } from "@/components/OpenConsultationButton";
-import { StudyhighHomeSection } from "@/components/StudyhighHomeSection";
-import { StudyhighClassMethods } from "@/components/StudyhighRenewalPreview";
-import { RegionalLearningScenarios } from "@/components/RegionalLearningScenarios";
 import { relatedSubjects } from "@/lib/relatedTutoringLinks";
+import { RegionalConsultationGuides } from "@/components/RegionalConsultationGuides";
 import { educationRegionSlug, RegionEducationGuide } from "@/components/RegionEducationGuide";
 import { getRegionBySlug } from "@/lib/regions";
 import { sheetTutoringRows as rows } from "@/lib/sheetTutoringData";
@@ -85,6 +84,7 @@ export async function SheetTutoringPages({ searchParams, published = false }: Pr
             <OpenConsultationButton prefill={{ region: row[2], subject: row[5] }} className="mt-7 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white" />
           </div>
         </section>
+        {province && <RegionEducationGuide slug={province.slug} regionName={province.name} schoolName={row[3]} focus={row[15]} local={{ address: row[2], place, grade: row[4], subject: row[5] }} />}
         <section className="px-5">
           <div className="mx-auto grid gap-4 md:grid-cols-2">
             {[[row[11], row[12]], [row[13], row[14]]].filter(([title, body]) => title && body).map(([title, body]) =>
@@ -93,14 +93,8 @@ export async function SheetTutoringPages({ searchParams, published = false }: Pr
           </div>
           {row[15] && <div className="mt-6 rounded-2xl bg-[#f4efff] p-6"><h2 className="!text-xl font-black">{row[5]} 공부법</h2><p className="mt-3 leading-7">{row[15]}</p></div>}
         </section>
-        {province && <RegionEducationGuide slug={province.slug} regionName={province.name} schoolName={row[3]} focus={row[15]} local={{ address: row[2], place, grade: row[4], subject: row[5] }} />}
-        <StudyhighHomeSection name="why" />
-        <StudyhighHomeSection name="change" />
-        <StudyhighHomeSection name="matching" />
-        <StudyhighHomeSection name="weekly" />
-        <StudyhighClassMethods />
-        <RegionalLearningScenarios regionName={place} />
-        <section className="px-5">
+        <RegionalLearningFlow place={place} />
+        <section id="faq" className="px-5">
           <div className="mx-auto max-w-[860px]">
             <h2 className="text-center">{row[6]} Q&A</h2>
             {[[row[16], row[17]], [row[18], row[19]],
@@ -111,27 +105,13 @@ export async function SheetTutoringPages({ searchParams, published = false }: Pr
             ].filter(([q, answer]) => q && answer).map(([q, answer]) => <details key={q} className="mt-4 rounded-2xl border border-violet-200 bg-white p-5"><summary className="cursor-pointer font-bold">{q}</summary><p className="mt-3 leading-7">{answer}</p></details>)}
           </div>
         </section>
-        <section id="contact" className="px-5">
-          <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-6 rounded-[28px] bg-[#2b105f] p-8 text-white">
-            <h2>{place}에서 우리 아이에게 맞는 수업을 찾아보세요</h2>
-            <OpenConsultationButton prefill={{ region: row[2], subject: row[5] }} className="rounded-full bg-white px-6 py-3 font-bold text-[#2b105f]" />
-          </div>
-        </section>
-        <section id="related-guides" className="px-5">
-          <div className="mx-auto max-w-[860px]">
-            <h2>{place} {row[5]}과외와 함께 보면 좋은 페이지</h2>
-            <nav aria-label="관련 안내" className="mt-5 flex flex-wrap gap-3">
-              {relatedSubjects.filter(([label]) => label !== row[5]).map(([label, fallback]) => {
-                const item = localSubjects.get(label);
-                return <Link key={label} href={item ? published ? item[0] : detail(item[0]) : fallback} className="rounded-full border border-violet-200 px-4 py-2 font-bold text-[#5426a3]">
-                  {place} {label}과외{!item && <small className="ml-2 text-slate-700">공통 안내</small>}
-                </Link>;
-              })}
-              {guides.map(([id, label]) => <Link key={id} href={"#" + id} className="rounded-full border border-violet-200 px-4 py-2 font-bold text-[#5426a3]">{place} {label}</Link>)}
-              <Link href="#reviews" className="rounded-full border border-violet-200 px-4 py-2 font-bold text-[#5426a3]">{place} 수업후기</Link>
-            </nav>
-          </div>
-        </section>
+        <RegionalConsultationGuides place={place} prefill={{ region: row[2], subject: row[5] }} links={[
+          ...relatedSubjects.filter(([label]) => label !== row[5]).map(([label, fallback]) => {
+            const item = localSubjects.get(label);
+            return { label: label + "과외" + (item ? "" : " · 공통 안내"), href: item ? published ? item[0] : detail(item[0]) : fallback };
+          }),
+          ...guides.map(([id, label]) => ({ label, href: "#" + id })),
+        ]} />
         <section id="local-editorial" className="px-5">
           <article className="mx-auto max-w-[860px] rounded-[24px] border border-[#e7dff4] bg-[#faf8ff] p-7 sm:p-10">
             <h2>{pageHeading(row)}를 알아볼 때</h2>

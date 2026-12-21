@@ -92,15 +92,34 @@ export const regions: Region[] = [
 ];
 
 import { getAdditionalAreas, sejongNeighborhoods } from "@/lib/regionDirectory";
+import { administrativeTowns } from "@/data/administrativeTowns";
+import { getDistrictSchools } from "@/lib/districtSchools";
+
+export function getRegionDistrictDirectory(regionSlug: string) {
+  const region = getRegionBySlug(regionSlug);
+  if (!region) return [];
+  const listed = [...region.districts, ...getAdditionalAreas(regionSlug)];
+  const official = administrativeTowns[regionSlug] ?? [];
+  const suggested = official.filter(([name]) => !listed.some(item =>
+    item.name === name || regionSlug === "incheon" && item.slug === "seo" && name === "서해구"
+    || regionSlug === "sejong" && item.slug === "sejong"
+  )).map(([name, slug, dongs]) => ({ name, slug, dongs }));
+  return [...listed, ...suggested].map(item => {
+    const officialName = regionSlug === "incheon" && item.slug === "seo" ? "서해구" : item.name;
+    const matches = official.filter(([name]) => name === officialName || name.startsWith(officialName + " ")
+      || regionSlug === "sejong" && item.slug === "sejong");
+    const dongs = [...new Set(matches.flatMap(([, , towns]) => towns))];
+    const schoolTowns = getDistrictSchools(regionSlug, officialName).map(school => school.town).filter(Boolean);
+    return { ...item, name: officialName, dongs: [...new Set([...dongs, ...item.dongs, ...schoolTowns])] };
+  });
+}
 
 export function getRegionBySlug(slug: string) {
   return regions.find((region) => region.slug === slug);
 }
 
 export function getDistrict(regionSlug: string, districtSlug: string) {
-  return getRegionBySlug(regionSlug)?.districts.find(
-    (district) => district.slug === districtSlug,
-  ) ?? getAdditionalAreas(regionSlug).find((district) => district.slug === districtSlug);
+  return getRegionDistrictDirectory(regionSlug).find(district => district.slug === districtSlug);
 }
 
 export function slugifyKorean(value: string) {
@@ -129,6 +148,8 @@ export function findDong(regionSlug: string, districtSlug: string, dongSlug: str
   const district = getDistrict(regionSlug, districtSlug);
   const normalizedDongSlug = normalizeKoreanSlug(dongSlug);
 
-  const dongs = regionSlug === "sejong" && districtSlug === "sejong" ? sejongNeighborhoods : district?.dongs;
+  const oldDistrict = getRegionBySlug(regionSlug)?.districts.find(item => item.slug === districtSlug);
+  const dongs = [...(district?.dongs ?? []), ...(oldDistrict?.dongs ?? []),
+    ...(regionSlug === "sejong" && districtSlug === "sejong" ? sejongNeighborhoods : [])];
   return dongs?.find((dong) => dong === normalizedDongSlug);
 }

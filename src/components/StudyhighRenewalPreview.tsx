@@ -3,7 +3,7 @@
 import { StudyhighHomeSection } from "@/components/StudyhighHomeSection";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Eye, UserRoundCheck, Focus, Monitor, UsersRound, Video, ArrowRight, BarChart3, BookOpen, BookOpenCheck, Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, FileText, MessagesSquare, MonitorPlay, Route, Search, Target, UserCheck, Waypoints } from "lucide-react";
 import { OpenConsultationButton } from "@/components/OpenConsultationButton";
 import { Header } from "@/components/Header";
@@ -52,12 +52,13 @@ const navigationRegions = regions
  .filter(({slug})=>slug!=="jeonnam-gwangju")
  .map(region=>({...region, menuName:region.name}));
 
-export default function StudyhighRenewalPreview({preview=true}:{preview?:boolean}){
+export default function StudyhighRenewalPreview({preview=true, regionalSearch}:{preview?:boolean; regionalSearch?:ReactNode}){
  const [openFaq,setOpenFaq]=useState<number|null>(0);
  return <div className="min-h-screen bg-white text-[#17131d]">
   {preview ? <><div className="bg-[#2b105f] px-4 py-2 text-center text-[11px] font-bold text-white">디자인 미리보기 · 운영 사이트와 분리된 화면입니다</div><header className="sticky top-0 z-40 border-b border-[#ebe4f8] bg-white/95 backdrop-blur"><div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5"><Link href="/preview/studyhigh-renewal" className="flex items-center gap-3"><Image src="/studyhigh-logo-transparent.png" alt="스터디하이" width={42} height={42}/><b className="text-xl">스터디하이</b></Link><nav className="hidden items-center gap-7 lg:flex"><div className="group relative"><Link href="#nationwide-region-links" className="text-sm font-bold text-[#352745] hover:text-[#6736c8]">지역별 수업</Link><div className="invisible absolute left-1/2 top-7 w-[620px] -translate-x-1/2 rounded-3xl border border-[#e4d9f8] bg-white p-5 opacity-0 shadow-[0_20px_60px_rgba(43,16,95,.14)] transition group-hover:visible group-hover:opacity-100"><p className="mb-3 text-xs font-black tracking-[.18em] text-[#7c3aed]">REGIONAL LESSONS</p><div className="grid grid-cols-4 gap-2">{navigationRegions.map(r=><Link key={r.slug} href={`/regions/${r.slug}`} className="rounded-xl border border-[#e5dcf7] px-3 py-2.5 text-center text-xs font-bold text-[#452080] hover:border-[#6736c8] hover:bg-[#f4efff]">{r.menuName}</Link>)}</div></div></div>{navItems.slice(1).map(([n,h])=><Link key={n} href={h} className="text-sm font-bold text-[#352745] hover:text-[#6736c8]">{n}</Link>)}</nav><OpenConsultationButton className="rounded-full bg-[#6736c8] px-5 py-3 text-sm font-black text-white">무료 상담 신청</OpenConsultationButton></div><nav className="grid grid-cols-4 border-t border-[#f0eafa] px-2 py-2 lg:hidden">{navItems.map(([n,h])=><Link key={n} href={h} className="px-1 py-2 text-center text-[10px] font-bold text-[#452080] sm:text-xs">{n.replace(" 수업","")}</Link>)}</nav></header></> : <Header />}
   <main className="studyhigh-home">
    <section className="relative overflow-hidden bg-[#f4efff] px-5 py-16 md:py-24"><div className="absolute inset-0 opacity-25"><Image src="/hero-background-premium.png" alt="" fill className="object-cover"/></div><div className="relative mx-auto grid max-w-[1280px] items-center gap-10 lg:grid-cols-[1fr_.9fr]"><div><span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-black text-[#6736c8]">학생을 이해하는 1:1 맞춤과외</span><h1 className="mt-6 text-5xl font-black leading-[1.08] tracking-tight md:text-7xl">아이에게 맞는<br/><span className="text-[#6736c8]">배움의 방향</span>을<br/>함께 찾습니다</h1><p className="mt-6 max-w-xl text-lg font-medium leading-8 text-[#655a73]">현재 수준과 공부 습관, 질문 방식까지 살펴보고 학생에게 맞는 선생님과 학습 흐름을 연결합니다.</p><div className="mt-8 flex flex-wrap gap-3"><OpenConsultationButton className="rounded-full bg-[#6736c8] px-7 py-4 font-black text-white">무료 상담 신청</OpenConsultationButton><Link href="#subjects" className="rounded-full border border-[#cbb9ee] bg-white px-7 py-4 font-black text-[#452080]">수업 둘러보기</Link></div></div><div className="relative mx-auto w-full max-w-[520px]"><div className="absolute -inset-5 rotate-3 rounded-[48px] bg-gradient-to-br from-white to-[#d9c8ff]"/><Image src="/hero-tutor.png" alt="학생과 선생님이 함께 공부하는 모습" width={620} height={620} className="relative h-auto w-full rounded-[40px] object-cover shadow-[0_28px_80px_rgba(43,16,95,.22)]"/></div></div></section>
+   {regionalSearch}
    <StudyhighHomeSection name="question" />
    <StudyhighHomeSection name="why" />
    <StudyhighHomeSection name="subjects" />

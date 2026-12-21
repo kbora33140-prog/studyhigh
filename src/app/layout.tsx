@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ConsultationModal } from "@/components/ConsultationModal";
+import { FloatingConsultButton } from "@/components/FloatingConsultButton";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -72,6 +73,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-[#fbf8ff] font-sans text-slate-950">
         {children}
+        <FloatingConsultButton />
         <ConsultationModal />
       </body>
     </html>

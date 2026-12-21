@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { Header } from "@/components/Header";
 import { OpenConsultationButton } from "@/components/OpenConsultationButton";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export default function ContactPage() {
             <br />
             원하는 수업 방식을 알려주세요.
           </p>
-          <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          <div className="mt-10 grid gap-3 sm:grid-cols-3">
             <OpenConsultationButton
               className={buttonVariants({
                 size: "lg",
@@ -44,7 +44,7 @@ export default function ContactPage() {
               무료 상담 신청
             </OpenConsultationButton>
             <Link
-              href="http://pf.kakao.com/_xcvMin/chat"
+              href="https://pf.kakao.com/_xcvMin/chat"
               target="_blank"
               rel="noreferrer"
               className={buttonVariants({ variant: "kakao", size: "lg" })}
@@ -52,6 +52,10 @@ export default function ContactPage() {
               <MessageCircle className="h-5 w-5" />
               카카오 상담
             </Link>
+            <a href="tel:01025189245" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+              <Phone aria-hidden="true" className="h-5 w-5" />
+              010-2518-9245
+            </a>
           </div>
         </section>
       </main>

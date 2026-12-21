@@ -24,6 +24,8 @@ export function RegionLessonSearchForm({ regions }: { regions: Region[] }) {
         const school = String(formData.get("school") || "");
         const request = String(formData.get("request") || "");
 
+        if (!region || !district || !subject) return;
+
         const params = new URLSearchParams();
 
         if (region) params.set("region", region);
@@ -51,6 +53,7 @@ export function RegionLessonSearchForm({ regions }: { regions: Region[] }) {
         <SearchSelect
           label="희망 과목"
           name="subject"
+          required
           options={subjects.map((subject) => ({
             label: subject.name,
             value: subject.slug,
@@ -76,7 +79,7 @@ export function RegionLessonSearchForm({ regions }: { regions: Region[] }) {
         수업 검색하기
       </button>
       <p className="text-center text-xs font-semibold leading-5 text-black/45">
-        지역을 선택하지 않아도 학교와 학년만으로 검색할 수 있습니다.
+        시·도, 시·군·구, 희망 과목은 필수로 선택해 주세요.
       </p>
     </form>
   );
@@ -95,7 +98,7 @@ function SearchSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm font-bold text-black">
-      {label}
+      <span>{label}{required && <span className="ml-1 text-xs font-bold text-red-700">(필수)</span>}</span>
       <select
         name={name}
         defaultValue=""

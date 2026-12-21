@@ -1,3 +1,4 @@
+import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,10 @@ import { SiteFooter } from "@/components/Marketing";
 import { getDistrict, getRegionBySlug, regions, slugifyKorean } from "@/lib/regions";
 import { OpenConsultationButton } from "@/components/OpenConsultationButton";
 import { regionAreaUnit } from "@/lib/regionDirectory";
+import { RegionEducationGuide, educationRegionSlug } from "@/components/RegionEducationGuide";
+import { sheetTutoringRows } from "@/lib/sheetTutoringData";
+import { RegionalConsultationGuides } from "@/components/RegionalConsultationGuides";
+import { renewalFaqs } from "@/data/renewalFaqs";
 
 type DistrictPageProps = {
   params: Promise<{ slug: string; district: string }>;
@@ -41,48 +46,92 @@ export default async function DistrictPage({ params }: DistrictPageProps) {
   const district = getDistrict(slug, districtSlug);
   if (!region || !district) notFound();
   const areaName = slug === "incheon" && districtSlug === "seo" ? "서해구" : district.name;
+  const townSet = new Set(district.dongs);
+  const prefill = { region: `${region.name} ${areaName}` };
+  const exampleTowns = district.dongs.slice(0, 4).join(" · ");
+  const localPages = sheetTutoringRows.filter(row => {
+    const parts = row[2].split(/\s+/);
+    const districtParts = areaName.split(" ");
+    return educationRegionSlug(row[2]) === slug && districtParts.every((part, index) => parts[index + 1] === part)
+      || slug === "sejong" && educationRegionSlug(row[2]) === slug && townSet.has(parts.at(-1) ?? "");
+  });
 
   return (
     <>
       <Header />
-      <main className="bg-white text-black">
+      <main className="studyhigh-home bg-white text-black">
         <section className="bg-[#f7f4ff] py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <Link href={`/regions/${region.slug}`} className="text-sm font-black text-[#2b105f]">
               {region.name} 전체 {regionAreaUnit(slug)} 보기
             </Link>
             <h1 className="mt-8 text-5xl font-black tracking-normal sm:text-6xl">
-              {region.name} {areaName} 과외
+              {areaName.startsWith(region.name) ? areaName : `${region.name} ${areaName}`} 1:1 맞춤 과외
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-black/65">
-              {district.dongs.length > 0 ? "동을 선택하면 해당 지역의 과목별 과외 안내를 볼 수 있습니다." : "지역별 과목 안내를 준비하고 있습니다. 희망 과목과 수업 방식은 무료 상담에서 말씀해 주세요."}
+              {exampleTowns
+                ? `${exampleTowns} 등 ${areaName} 안에서 수업받을 지역을 골라보세요. 학교 진도와 하교 후 일정을 기준으로 필요한 과목과 방문·화상 수업 방식을 함께 살펴볼 수 있습니다.`
+                : `${areaName}에서 과외를 알아보고 있다면 현재 학교 진도와 막히는 단원, 수업 가능한 요일을 알려주세요. 상담에서 학생에게 맞는 교과와 수업 방식을 안내합니다.`}
             </p>
-            <OpenConsultationButton className="mt-6 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white" />
+            <OpenConsultationButton prefill={prefill} className="mt-6 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white" />
           </div>
         </section>
 
+        <RegionEducationGuide slug={slug} regionName={region.name} headingName={areaName} districtName={district.name} focus={exampleTowns ? `${exampleTowns} 등에서 과외를 알아볼 때에는 학교 진도와 실제 하교 시간을 기준으로 학습 일정을 정해 보세요.` : undefined} />
         {district.dongs.length > 0 && <section className="bg-white py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <h2 className="text-3xl font-black tracking-normal sm:text-5xl">
-              {district.name} 동 선택
+              {areaName} 전체 읍·면·동 선택
             </h2>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <p className="mt-3 text-slate-800">행정 읍·면·동 및 학교 소재 지역 {district.dongs.length}곳</p>
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
               {district.dongs.map((dong) => (
                 <Link
                   key={dong}
                   href={`/regions/${region.slug}/${district.slug}/${slugifyKorean(dong)}`}
-                  className="rounded-[24px] bg-[#faf8ff] p-6 transition hover:-translate-y-1"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#ded0f1] bg-white p-3 font-bold text-[#2b105f] hover:bg-[#f4efff]"
                 >
-                  <MapPin className="h-6 w-6 text-[#2b105f]" />
-                  <h3 className="mt-5 text-2xl font-black">{dong}</h3>
-                  <p className="mt-2 text-sm leading-6 text-black/55">
-                    전과목 · 국어 · 수학 · 영어 · 과학
-                  </p>
+                  <span>{dong}</span><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
               ))}
             </div>
           </div>
         </section>}
+        {localPages.length > 0 && <section className="px-5">
+          <div className="mx-auto max-w-7xl">
+            <h2>{areaName} 학년·과목별 과외</h2>
+            <details className="mt-5 rounded-2xl border border-violet-200 bg-white p-5">
+              <summary className="cursor-pointer font-bold">시트 기반 상세 안내 {localPages.length}개</summary>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{localPages.map(row =>
+                <li key={row[0]}><Link className="font-bold text-[#5426a3] underline" href={row[0]} prefetch={false}>{row[6] || row[9]}</Link></li>
+              )}</ul>
+            </details>
+          </div>
+        </section>}
+        <RegionalLearningFlow place={areaName} />
+        <section id="faq" className="px-5">
+          <div className="mx-auto max-w-[980px]">
+            <h2 className="text-center">{areaName} Q&A</h2>
+            <div className="mt-7 grid gap-3">
+              <details open className="rounded-2xl border border-violet-200 bg-white p-5">
+                <summary className="cursor-pointer font-bold">{areaName}에서 방문과외를 받을 수 있나요?</summary>
+                <p className="mt-3 leading-7">상담에서 정확한 읍·면·동과 희망 요일을 알려주시면 방문 가능 여부를 확인합니다. 일정이 맞지 않으면 화상수업도 비교할 수 있습니다.</p>
+              </details>
+              {renewalFaqs.map(([question, answer]) => <details key={question} className="rounded-2xl border border-violet-200 bg-white p-5">
+                <summary className="cursor-pointer font-bold">{question}</summary><p className="mt-3 leading-7">{answer}</p>
+              </details>)}
+            </div>
+          </div>
+        </section>
+        <RegionalConsultationGuides place={areaName} regionPath={`${region.slug}/${district.slug}`} prefill={prefill} examples={exampleTowns} />
+        <section id="district-editorial" className="px-5">
+          <article className="mx-auto max-w-[980px] rounded-[24px] border border-violet-200 bg-[#faf8ff] p-7">
+            <h2>{areaName}과외를 알아볼 때</h2>
+            {exampleTowns && <p className="mt-5 leading-8">{exampleTowns} 등 {areaName}의 행정 읍·면·동 및 학교 소재 지역 {district.dongs.length}곳을 위에서 선택할 수 있습니다. 집과 학교가 다른 생활권에 있다면 하교 시간과 실제 귀가 시간을 먼저 적어 보세요.</p>}
+            {localPages.length > 0 && <p className="mt-4 leading-8">이 지역의 학년·과목 상세 안내 {localPages.length}건 중에는 {localPages.slice(0, 3).map(row => row[6] || row[9]).join(", ")} 등이 있습니다. 현재 공부 중인 과목을 선택해 해당 안내의 오답 관리 방법과 상담 질문을 확인하세요.</p>}
+            <p className="mt-4 leading-8">상담 전에 최근 시험지나 틀린 문제 두세 개, 학교에서 쓰는 교재를 준비하면 수업 방향을 구체적으로 정할 수 있습니다. 체험수업에서는 아이가 풀이를 자기 말로 설명해 보고, 수업이 없는 날 혼자 다시 풀 수 있는 분량까지 함께 정해 보세요.</p>
+          </article>
+        </section>
       </main>
       <SiteFooter />
     </>

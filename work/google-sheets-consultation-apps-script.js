@@ -18,6 +18,19 @@ const HEADERS = [
 ];
 
 function doPost(e) {
+  const params = e.parameter || {};
+  const properties = PropertiesService.getScriptProperties();
+  if (params.action === "list") {
+    const secret = properties.getProperty("CONSULTATION_READ_KEY");
+    if (!secret || params.key !== secret) return json_({ ok: false });
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
+    const last = sheet ? sheet.getLastRow() : 0;
+    const count = Math.min(Math.max(last - 1, 0), 100);
+    const rows = count ? sheet.getRange(last - count + 1, 1, count, HEADERS.length)
+      .getDisplayValues().reverse() : [];
+    return json_({ ok: true, rows, total: Math.max(last - 1, 0) });
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
 
@@ -26,16 +39,30 @@ function doPost(e) {
     const sheet = getOrCreateSheet_(spreadsheet);
     ensureHeaders_(sheet);
 
-    const params = e.parameter || {};
-    const row = HEADERS.map((header) => params[header] || "");
+    const row = HEADERS.map((header) => {
+      const value = params[header] || "";
+      return /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+    });
     sheet.appendRow(row);
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(
-      ContentService.MimeType.JSON,
-    );
+    SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
+
+  const email = properties.getProperty("CONSULTATION_NOTIFY_EMAIL");
+  const dashboard = properties.getProperty("CONSULTATION_DASHBOARD_URL");
+  if (email && dashboard) {
+    try {
+      MailApp.sendEmail(email, "스터디하이 무료 상담이 접수됐어요", "관리자 목록에서 확인하세요.\n" + dashboard);
+    } catch (error) {
+      console.error("Consultation notification failed", error);
+    }
+  }
+  return json_({ ok: true });
+}
+
+function json_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doGet() {
