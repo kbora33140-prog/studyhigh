@@ -4,13 +4,15 @@ import { relatedSubjects } from "@/lib/relatedTutoringLinks";
 
 type GuideLink = { label: string; href: string };
 
-export function RegionalConsultationGuides({ place, prefill, examples, links, regionPath }: {
+export function RegionalConsultationGuides({ place, prefill, examples, links, regionPath, consultationTopic }: {
   place: string;
   prefill: ConsultationPrefill;
   examples?: string;
   links?: GuideLink[];
   regionPath?: string;
+  consultationTopic?: string;
 }) {
+  const consultationName = consultationTopic ? `${place} ${consultationTopic}과외` : `${place}과외`;
   const quickLinks = links ?? [
     ...relatedSubjects.map(([label, href]) => ({
       label: label + "과외",
@@ -25,16 +27,16 @@ export function RegionalConsultationGuides({ place, prefill, examples, links, re
         <section id="contact" className="!bg-[#f7f4fc] px-5 py-16">
           <div className="mx-auto grid max-w-[1180px] items-center gap-7 rounded-[28px] bg-[#2b105f] p-8 text-white sm:p-12 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="mb-3 font-bold text-[#e0ceff]">{place}과외 무료 상담</p>
+              <p className="mb-3 font-bold text-[#e0ceff]">{consultationName} 무료 상담</p>
               <h2 className="text-3xl font-black">우리 아이, 어디서 막히는지부터 확인하세요</h2>
               <p className="mt-4 max-w-2xl leading-7 text-[#efe6ff]">{examples || place} 등 희망 지역과 학년·과목을 알려주세요. 아이의 학습 고민을 듣고 방문·화상 수업과 선생님 선택 기준을 안내합니다.</p>
             </div>
-            <OpenConsultationButton prefill={prefill} className="justify-self-start rounded-full bg-white px-7 py-4 font-black text-[#2b105f]">{place} 무료 상담 신청 →</OpenConsultationButton>
+            <OpenConsultationButton prefill={prefill} className="justify-self-start rounded-full bg-white px-7 py-4 font-black text-[#2b105f]">{consultationTopic ? consultationName : place} 무료 상담 신청 →</OpenConsultationButton>
           </div>
         </section>
         <section id="related-guides" className="!bg-white px-5" aria-labelledby="related-guides-title">
           <div className="mx-auto max-w-[1180px]">
-            <h2 id="related-guides-title" className="font-black text-[#241638]">{place}과외와 함께 보면 좋은 페이지</h2>
+            <h2 id="related-guides-title" className="font-black text-[#241638]">{consultationName}와 함께 보면 좋은 페이지</h2>
             <nav aria-label={`${place}과외 관련 안내`} className="mt-5 grid gap-3 sm:grid-cols-3">
               {[
                 [`${place} 과목별 공부법`, "#regional-subject-guides", "국어부터 코딩까지"],

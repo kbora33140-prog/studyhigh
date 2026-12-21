@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { searchableGradeRoutes } from "@/lib/gradeLevels";
-import { regions, slugifyKorean, subjects } from "@/lib/regions";
+import { getRegionDistrictDirectory, regions, slugifyKorean, subjects } from "@/lib/regions";
 import { searchRegions } from "@/lib/searchRegions";
 import { tutoringArticles } from "@/lib/tutoringArticles";
 import { validatedTestSeoRecords } from "@/lib/testSeoManifest";
@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const daejeonRegion = searchRegions.find((region) => region.slug === "daejeon");
 
   const entries: MetadataRoute.Sitemap = [
+    ...regions.flatMap(region => getRegionDistrictDirectory(region.slug).map(district => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/math`, changeFrequency: "monthly" as const, priority: 0.8 }))),
     ...sheetTutoringPaths.map(path => ({ url: baseUrl + path })),
     {
       url: baseUrl,
