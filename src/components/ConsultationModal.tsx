@@ -96,14 +96,6 @@ export function ConsultationModal() {
       return;
     }
 
-    const scriptUrl = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
-
-    if (!scriptUrl) {
-      setSubmitState("error");
-      setMessage("Google Apps Script URL이 아직 설정되지 않았습니다.");
-      return;
-    }
-
     if (String(formData.get("website") || "").trim()) {
       return;
     }
@@ -120,16 +112,18 @@ export function ConsultationModal() {
     setMessage("");
 
     try {
-      await fetch(scriptUrl, {
+      const response = await fetch("/api/consultations", {
         method: "POST",
-        mode: "no-cors",
         body,
       });
+
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error("Consultation failed");
 
       form.reset();
       setCanSubmit(false);
       setSubmitState("success");
-      setMessage("상담 요청을 전송했습니다. 실제 접수 여부는 담당자 연락으로 확인해 주세요.");
+      setMessage("상담 신청이 접수되었습니다. 확인 후 연락드리겠습니다.");
     } catch {
       setSubmitState("error");
       setMessage("전송 중 문제가 발생했습니다. 잠시 후 다시 신청해주세요.");

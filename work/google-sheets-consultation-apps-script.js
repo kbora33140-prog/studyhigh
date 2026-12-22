@@ -31,6 +31,12 @@ function doPost(e) {
     return json_({ ok: true, rows, total: Math.max(last - 1, 0) });
   }
 
+  const required = ["이름", "연락처", "지역", "학년", "희망 과목"];
+  if (params.website || params["개인정보 수집 이용 동의"] !== "동의" ||
+      !required.every(field => String(params[field] || "").trim())) {
+    return json_({ ok: false });
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
 
@@ -51,14 +57,18 @@ function doPost(e) {
 
   const email = properties.getProperty("CONSULTATION_NOTIFY_EMAIL");
   const dashboard = properties.getProperty("CONSULTATION_DASHBOARD_URL");
-  if (email && dashboard) {
+  let notified = false;
+  if (email) {
     try {
-      MailApp.sendEmail(email, "스터디하이 무료 상담이 접수됐어요", "관리자 목록에서 확인하세요.\n" + dashboard);
+      const details = HEADERS.map(header => header + ": " + String(params[header] || "-")).join("\n");
+      MailApp.sendEmail(email, "스터디하이 무료 상담 신청 접수", details +
+        (dashboard ? "\n\n상담 목록: " + dashboard : ""));
+      notified = true;
     } catch (error) {
       console.error("Consultation notification failed", error);
     }
   }
-  return json_({ ok: true });
+  return json_({ ok: true, notified });
 }
 
 function json_(data) {

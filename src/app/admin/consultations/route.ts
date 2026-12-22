@@ -17,7 +17,7 @@ function escapeHtml(value: string) {
 export async function GET(request: Request) {
   const password = process.env.CONSULTATION_ADMIN_PASSWORD;
   const key = process.env.CONSULTATION_READ_KEY;
-  const script = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+  const script = process.env.GOOGLE_SCRIPT_URL || process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
   if (!password || !key || !script) {
     return new Response("상담 관리자 연결 설정이 필요합니다.", { status: 503, headers });
   }
