@@ -70,11 +70,8 @@ export const mainMenu: MainMenuItem[] = [
     href: "/learning-management",
     children: [
       { label: "학습관리 코칭", href: "/learning-management#personal-management" },
-      { label: "자기주도학습 코칭", href: "/learning-management#self-directed" },
-      { label: "숙제 및 오답관리", href: "/learning-management#homework-errors" },
-      { label: "취약 유형 분석", href: "/learning-management#weakness-analysis" },
       { label: "AI 수학", href: "/learning-management#ai-math" },
-      { label: "월간 학습 리포트", href: "/learning-management#monthly-report" },
+      { label: "온라인 독서실", href: "/learning-management#online-study-room" },
     ],
   },
   {

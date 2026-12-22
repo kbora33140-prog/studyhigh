@@ -49,8 +49,8 @@ export function Header() {
                 {expanded ? (
                   <div className="absolute left-1/2 top-full w-[290px] -translate-x-1/2 pt-2">
                     <div className="max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-[20px] border border-[#E5D8FF] bg-white p-3 shadow-[0_24px_70px_rgba(43,16,95,0.16)]">
-                      <Link href={item.href} onClick={closeAll} className="block rounded-xl bg-[#F5F0FF] px-4 py-3 text-sm font-black text-[#2B105F] hover:bg-[#EDE5FF]">{item.label} 전체 보기</Link>
-                      <ul className="mt-2 grid gap-1">
+                      {item.href !== "/learning-management" && <Link href={item.href} onClick={closeAll} className="block rounded-xl bg-[#F5F0FF] px-4 py-3 text-sm font-black text-[#2B105F] hover:bg-[#EDE5FF]">{item.label} 전체 보기</Link>}
+                      <ul className={`grid gap-1 ${item.href !== "/learning-management" ? "mt-2" : ""}`}>
                         {item.children.map((child) => <li key={`${child.label}-${child.href}`}>{child.previewOnly ? <button type="button" title="디자인 미리보기 항목" className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-bold text-[#7C7480] hover:bg-[#F5F0FF]"><span>{child.label}</span><span className="text-[10px] font-black text-[#8B6CCB]">PREVIEW</span></button> : <Link href={child.href} onClick={closeAll} className="block rounded-xl px-4 py-2.5 text-sm font-bold text-[#504857] transition hover:bg-[#F5F0FF] hover:text-[#6736C8] focus-visible:outline-2 focus-visible:outline-[#6736C8]">{child.label}</Link>}</li>)}
                       </ul>
                     </div>
