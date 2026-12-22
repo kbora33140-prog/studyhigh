@@ -1,4 +1,4 @@
-import { getDistrictSchools } from "@/lib/districtSchools";
+import { getDistrictSchools, getTownSchools } from "@/lib/districtSchools";
 import { regionGuide } from "@/lib/regionGuide";
 import { regionStudyPlans } from "@/lib/regionStudyPlans";
 import { localSchoolExamples } from "@/data/localSchoolExamples";
@@ -15,15 +15,21 @@ export function educationRegionSlug(address: string) {
   return provinceNames[address.trim().split(/\s+/)[0]];
 }
 
-export function RegionEducationGuide({ slug, regionName, headingName = regionName, schoolName, focus, local, districtName }: {
-  slug: string; regionName: string; headingName?: string; schoolName?: string; focus?: string; districtName?: string;
-  local?: { address: string; place: string; grade: string; subject: string };
+export function RegionEducationGuide({ slug, regionName, headingName = regionName, schoolName, focus, local, districtName, townName, showStudyPlan = true }: {
+  slug: string; regionName: string; headingName?: string; schoolName?: string; focus?: string; districtName?: string; townName?: string;
+  local?: { address: string; place: string; grade: string; subject: string }; showStudyPlan?: boolean;
 }) {
   const guide = regionGuide[slug];
   const studyPlan = regionStudyPlans[slug];
-  const districtSchools = districtName ? getDistrictSchools(slug, districtName) : [];
-  const level = local?.grade.trim().replace(/학교|\s.*/g, "") ?? "";
-  const nearby = localSchoolExamples[[local?.address, level, schoolName].join("|")] ?? [];
+  const districtSchools = districtName ? (townName ? getTownSchools(slug, districtName, townName) : getDistrictSchools(slug, districtName)) : [];
+  const gradeName = local?.grade.trim() ?? "";
+  const level = gradeName.startsWith("고") ? "고등" : gradeName.startsWith("중") ? "중" : gradeName.startsWith("초") ? "초등" : gradeName.replace(/학교|\s.*/g, "");
+  const schoolLevel = level === "고등" ? "high" : level === "중" ? "middle" : "elementary";
+  const examples = localSchoolExamples[[local?.address, level, schoolName].join("|")] ?? [];
+  const nearby = examples.length || !local || !districtName ? examples : [
+    ...getTownSchools(slug, districtName, local.place),
+    ...districtSchools,
+  ].filter(school => school.level === schoolLevel).filter((school, index, all) => all.findIndex(item => item.name === school.name) === index).slice(0, 3).map(school => [school.name, school.town]);
   const schools = schoolName && !nearby.some(([name]) => name === schoolName)
     ? [[schoolName, local?.place ?? ""], ...nearby].slice(0, 3)
     : nearby;
@@ -40,9 +46,9 @@ export function RegionEducationGuide({ slug, regionName, headingName = regionNam
   return <>
         {guide && <section id="region-schools" aria-labelledby="region-schools-title" className="!bg-[#f7f4fc] scroll-mt-24 border-b border-[#e7dff4] px-5 py-16">
           <div className="mx-auto max-w-7xl">
-            <h2 id="region-schools-title" className="text-3xl font-black">{local ? `${local.place} 교육 생활권과 ${level}학교 안내` : districtName ? `${regionName} ${districtName} 교육 생활권과 학교` : `${regionName} 교육 생활권과 학교`}</h2>
-            <p className="mt-4 text-lg font-bold text-[#422376]">{local?.address ?? (districtName ? [...new Set(districtSchools.map(school => school.town).filter(Boolean))].slice(0, 12).join(" · ") || districtName : guide.areas)}</p>
-            <p className="mt-3 max-w-3xl leading-7 text-slate-800">{districtName ? `${regionName} ${districtName} 소재 초·중·고 학교를 학교급별로 확인하고, 통학 일정과 학교별 평가계획에 맞춰 공부 계획을 세워보세요.` : guide.description}</p>
+            <h2 id="region-schools-title" className="text-3xl font-black">{local ? `${local.place} 교육 생활권과 ${level}학교 안내` : districtName ? `${[regionName, districtName, townName].filter(Boolean).join(" ")} 교육 생활권과 학교` : `${regionName} 교육 생활권과 학교`}</h2>
+            <p className="mt-4 text-lg font-bold text-[#422376]">{local?.address ?? townName ?? (districtName ? [...new Set(districtSchools.map(school => school.town).filter(Boolean))].slice(0, 12).join(" · ") || districtName : guide.areas)}</p>
+            <p className="mt-3 max-w-3xl leading-7 text-slate-800">{districtName ? `${[regionName, districtName, townName].filter(Boolean).join(" ")} 소재 초·중·고 학교를 학교급별로 확인하고, 통학 일정과 학교별 평가계획에 맞춰 공부 계획을 세워보세요.` : guide.description}</p>
             {local ? <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {schools.map(([name, town], i) => <article key={name} className="rounded-2xl border border-[#e7dff4] bg-white p-5">
                 <h3 className="font-black">{name}</h3>
@@ -73,7 +79,7 @@ export function RegionEducationGuide({ slug, regionName, headingName = regionNam
             <p className="mt-4 text-sm leading-6 text-slate-700">학교 예시는 교육부 나이스 학교기본정보와 시트의 학교명을 참고했습니다. 실제 시험 범위와 수행평가 기준은 <a className="font-bold underline" href="https://www.schoolinfo.go.kr/ei/ss/pneiss_a05_s1.do">학교알리미</a> 또는 학교의 해당 학기 공지를 확인하세요.</p>
           </div>
         </section>}
-        {studyPlan && <section className="!bg-white px-5 py-16" aria-labelledby="region-study-plan">
+        {studyPlan && showStudyPlan && <section className="!bg-white px-5 py-16" aria-labelledby="region-study-plan">
           <div className="mx-auto max-w-7xl">
             <h2 id="region-study-plan" className="text-3xl font-black">{local ? `${localTitle} 공부법` : `${headingName} 초·중·고 공부법`}</h2>
             {focus && <p className="mt-4 max-w-3xl leading-7 text-slate-800">{focus}</p>}

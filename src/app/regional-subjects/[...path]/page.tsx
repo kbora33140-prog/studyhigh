@@ -3,8 +3,8 @@ import { RegionEducationGuide, educationRegionSlug } from "@/components/RegionEd
 import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
 import { renewalFaqs } from "@/data/renewalFaqs";
 import { RegionalConsultationGuides } from "@/components/RegionalConsultationGuides";
-import { getDistrictSchools } from "@/lib/districtSchools";
-import { districtMathEditorial } from "@/lib/districtMathEditorial";
+import { getDistrictSchools, getTownSchools } from "@/lib/districtSchools";
+import { districtMathEditorial, townMathEditorial } from "@/lib/districtMathEditorial";
 import { MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,11 +50,12 @@ function mathFaq(place: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { region, district, dong, place, name, regionPath, subject, summary } = resolve((await params).path);
   const canonical = `/regional-subjects/${regionPath}/${subject}`;
-  if (subject === "math" && district && !dong) {
-    const title = `${region.name} ${place} 수학과외 | 초중고 내신·수능 1:1 맞춤 수업`;
-    const towns = district.dongs.slice(0, 3).join("·");
-    const description = `${region.name} ${place} 수학과외. ${towns ? towns + " 등 " : ""}지역별 초·중·고 학교 안내, 수학 내신·수능 공부법, 오답 관리와 비수업일 학습관리, 방문·화상 1:1 수업 무료 상담.`;
-    const image = `/preview/sheet-og?v=3&title=${encodeURIComponent(region.name + " " + place + " 수학과외")}`;
+  if (subject === "math" && district) {
+    const area = [region.name, district.name, dong].filter(Boolean).join(" ");
+    const title = `${area} 수학과외 | 초중고 내신·수능 1:1 맞춤 수업`;
+    const towns = dong ?? district.dongs.slice(0, 3).join("·");
+    const description = `${area} 수학과외. ${towns ? towns + " 등 " : ""}지역별 초·중·고 학교 안내, 수학 내신·수능 공부법, 오답 관리와 비수업일 학습관리, 방문·화상 1:1 수업 무료 상담.`;
+    const image = `/preview/sheet-og?v=3&title=${encodeURIComponent(area + " 수학과외")}`;
     return {
       title, description, alternates: { canonical },
       robots: { index: true, follow: true },
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function RegionalSubjectPage({ params }: Props) {
   const { region, district, dong, name, place, regionPath, subject, summary, fullRegion } = resolve((await params).path);
-  const districtMath = subject === "math" && district && !dong;
+  const districtMath = subject === "math" && district;
   const prefill = { region: fullRegion, subject: name };
   const faqs = districtMath ? mathFaq(place) : [];
   const canonicalUrl = `https://studyhigh.co.kr/regional-subjects/${regionPath}/${subject}`;
@@ -85,7 +86,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
     ] },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
   ] : [];
-  const localMathPages = districtMath ? sheetTutoringRows.filter(row => {
+  const localMathPages = districtMath && !dong ? sheetTutoringRows.filter(row => {
     if (row[5] !== "수학" || educationRegionSlug(row[2]) !== region.slug) return false;
     const parts = row[2].trim().split(/\s+/);
     return region.slug === "sejong" ? district.dongs.includes(parts.at(-1) ?? "") :
@@ -111,7 +112,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
           </div>
         </div>
       </section>
-      {districtMath && <RegionEducationGuide slug={region.slug} regionName={region.name} headingName={place} districtName={district.name} focus={`${place} 수학 내신과 수능 준비는 학교 평가 범위와 학생의 오답 유형을 확인하는 것부터 시작합니다.`} />}
+      {districtMath && <RegionEducationGuide slug={region.slug} regionName={region.name} headingName={place} districtName={district.name} townName={dong} showStudyPlan={!dong} focus={`${place} 수학 내신과 수능 준비는 학교 평가 범위와 학생의 오답 유형을 확인하는 것부터 시작합니다.`} />}
       <section id={districtMath ? "math-study-plan" : undefined} className="mx-auto max-w-[1180px] px-5 py-16">
         <h2 className="text-3xl font-black text-[#241638]">{place} {name} 공부법</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -131,7 +132,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
         </nav></>}
       </section>
       {districtMath && <>
-        <section className="bg-white px-5 py-16">
+        {!dong ? <section className="bg-white px-5 py-16">
           <div className="mx-auto max-w-7xl">
             <h2 className="text-3xl font-black sm:text-5xl">{place} 읍·면·동 수학과외</h2>
             <p className="mt-3 text-slate-800">행정 읍·면·동 및 학교 소재 지역 {district.dongs.length}곳</p>
@@ -139,7 +140,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
               {district.dongs.map(town => <Link key={town} prefetch={false} href={`/regional-subjects/${regionPath}/${encodeURIComponent(town)}/math`} className="flex items-center justify-between rounded-xl border border-[#ded0f1] p-3 font-bold text-[#2b105f] hover:bg-[#f4efff]"><span>{town}</span><MapPin className="size-4 shrink-0" aria-hidden="true" /></Link>)}
             </div>
           </div>
-        </section>
+        </section> : <section className="bg-white px-5 py-12"><div className="mx-auto max-w-7xl"><h2 className="text-2xl font-black">{place} 주변 수학과외 찾기</h2><Link href={`/regional-subjects/${region.slug}/${district.slug}/math`} className="mt-4 inline-block rounded-full border border-[#d9c9ef] px-5 py-3 font-bold text-[#5426a3]">{district.name} 전체 수학과외 →</Link></div></section>}
         {localMathPages.length > 0 && <section className="px-5 py-12">
           <div className="mx-auto max-w-7xl">
             <h2>{place} 학교·학년별 수학과외</h2>
@@ -159,7 +160,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
             </details>)}
           </div>
         </section>
-        <RegionalConsultationGuides place={place} consultationTopic="수학" prefill={prefill} examples={district.dongs.slice(0, 4).join(" · ")} links={[
+        <RegionalConsultationGuides place={place} consultationTopic="수학" prefill={prefill} examples={dong ?? district.dongs.slice(0, 4).join(" · ")} links={[
           ...relatedSubjects.filter(([label]) => label !== name).map(([label, href]) => ({ label: label + "과외", href: `/regional-subjects/${regionPath}/${href.split("/").pop()}` })),
           { label: "학습관리", href: "#learning-management" },
           { label: "내신대비", href: "#math-study-plan" },
@@ -169,7 +170,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
         <section id="district-math-editorial" className="px-5 py-16">
           <article className="mx-auto max-w-[980px] rounded-[24px] border border-violet-200 bg-[#faf8ff] p-7">
             <h2>{place} 수학과외를 알아볼 때</h2>
-            {districtMathEditorial(place, district.dongs, getDistrictSchools(region.slug, district.name)).map(paragraph => <p key={paragraph} className="mt-5 leading-8">{paragraph}</p>)}
+            {(dong ? townMathEditorial(fullRegion, dong, getTownSchools(region.slug, district.name, dong), district.name) : districtMathEditorial(place, district.dongs, getDistrictSchools(region.slug, district.name))).map(paragraph => <p key={paragraph} className="mt-5 leading-8">{paragraph}</p>)}
             <OpenConsultationButton prefill={prefill} className="mt-6 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white">{place} 수학과외 상담 신청 →</OpenConsultationButton>
           </article>
         </section>

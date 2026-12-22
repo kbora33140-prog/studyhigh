@@ -10,13 +10,16 @@ import { isNumericTutoringAlias } from "@/lib/regionNormalization";
 import { nationalTutoringRecords } from "@/lib/nationalTutoring";
 import schoolSeoSitemapPaths from "@/data/school-seo-sitemap.json";
 import { sheetTutoringPaths } from "@/lib/sheetTutoringData";
+import approvedSheetPaths from "../../data/manifests/sheet-published-paths.json";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://studyhigh.co.kr";
   const daejeonRegion = searchRegions.find((region) => region.slug === "daejeon");
 
   const entries: MetadataRoute.Sitemap = [
+    ...approvedSheetPaths.map(path => ({ url: new URL(path, baseUrl).href })),
     ...regions.flatMap(region => getRegionDistrictDirectory(region.slug).map(district => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/math`, changeFrequency: "monthly" as const, priority: 0.8 }))),
+    ...regions.flatMap(region => getRegionDistrictDirectory(region.slug).flatMap(district => district.dongs.map(town => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/${slugifyKorean(town)}/math`, changeFrequency: "monthly" as const, priority: 0.7 })))),
     ...sheetTutoringPaths.map(path => ({ url: baseUrl + path })),
     {
       url: baseUrl,

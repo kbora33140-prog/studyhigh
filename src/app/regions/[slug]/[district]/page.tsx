@@ -31,11 +31,13 @@ export async function generateMetadata({ params }: DistrictPageProps): Promise<M
   const region = getRegionBySlug(slug);
   const district = getDistrict(slug, districtSlug);
   if (!region || !district) return {};
-
+  const image = `/preview/sheet-og?v=3&title=${encodeURIComponent(region.name + " " + district.name + " 과외")}`;
   return {
     title: `${region.name} ${district.name} 과외 | 동별 1:1 맞춤과외`,
     description: `${region.name} ${district.name} 방문과외와 화상과외 상담을 동별로 확인하세요. 전과목, 국어, 수학, 영어, 과학, 사회, 한국사 과외를 제공합니다.`,
     alternates: { canonical: `/regions/${region.slug}/${district.slug}` },
+    openGraph: { title: `${region.name} ${district.name} 과외`, description: `${district.name} 초중고 과외와 학습관리, 방문·화상 수업 상담`, url: `/regions/${region.slug}/${district.slug}`, locale: "ko_KR", images: [{ url: image, width: 1200, height: 630, alt: `${district.name} 과외 · 학습 관리` }] },
+    twitter: { card: "summary_large_image", images: [image] },
     ...(district.dongs.length === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }

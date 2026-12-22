@@ -4,6 +4,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen } from "lucide-react";
+import { OpenConsultationButton } from "@/components/OpenConsultationButton";
+import { searchRegions } from "@/lib/searchRegions";
+import { searchableGradeRoutes } from "@/lib/gradeLevels";
+import approvedSheetPaths from "../../../../../../data/manifests/sheet-published-paths.json";
 import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/Marketing";
 import { RegionalConsultationGuides } from "@/components/RegionalConsultationGuides";
@@ -29,11 +33,11 @@ export async function generateMetadata({ params }: DongPageProps): Promise<Metad
   const dong = findDong(slug, districtSlug, dongSlug);
   if (!region || !district || !dong) return {};
 
-  return {
-    title: `${region.name} ${district.name} ${dong} 과외 | 과목별 1:1 맞춤과외`,
-    description: `${dong} 전과목과외, 국어과외, 수학과외, 영어과외, 과학과외, 사회과외, 한국사 과외 상담 페이지입니다.`,
-    alternates: { canonical: `/regions/${region.slug}/${district.slug}/${dongSlug}` },
-  };
+  const title = `${region.name} ${district.name} ${dong} 과외 | 과목별 1:1 맞춤과외`;
+  const description = `${dong} 전과목과외, 국어과외, 수학과외, 영어과외, 과학과외, 사회과외, 한국사 과외 상담 페이지입니다.`;
+  const canonical = `/regions/${region.slug}/${district.slug}/${encodeURIComponent(dong)}`;
+  const image = `/preview/sheet-og?v=3&title=${encodeURIComponent(dong + " 과외")}`;
+  return { title, description, alternates: { canonical }, openGraph: { title, description, url: canonical, locale: "ko_KR", images: [{ url: image, width: 1200, height: 630, alt: `${dong} 과외 · 학습 관리` }] }, twitter: { card: "summary_large_image", images: [image] } };
 }
 
 export default async function DongPage({ params }: DongPageProps) {
@@ -45,6 +49,9 @@ export default async function DongPage({ params }: DongPageProps) {
   const localPages = sheetTutoringRows.filter(row =>
     educationRegionSlug(row[2]) === slug && row[2].trim().split(/\s+/).at(-1) === dong
     && row[2].includes(" " + district.name + " "));
+  const legalDistrict = searchRegions.find(item => item.slug === slug)?.districts.find(item => item.name === district.name && item.dongs.includes(dong));
+  const gradeBase = legalDistrict ? `/regions/${slug}/${legalDistrict.slug}/${dong}/` : undefined;
+  const gradePages = gradeBase ? approvedSheetPaths.filter(path => path.startsWith(gradeBase) && path.split("/").length === 7) : [];
 
   return (
     <>
@@ -67,10 +74,11 @@ export default async function DongPage({ params }: DongPageProps) {
                 ? ` 아래에서 ${dong}의 학년·과목별 수업 안내 ${localPages.length}건을 확인하고, 학생에게 필요한 공부법을 찾아보세요.`
                 : ` 아래 과목별 공부법에서 지금 막히는 유형을 확인하고, ${dong}에서 가능한 수업 일정을 상담할 수 있습니다.`}
             </p>
+            <OpenConsultationButton prefill={{ region: `${region.name} ${district.name} ${dong}` }} className="mt-7 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white" />
           </div>
         </section>
 
-        <RegionEducationGuide slug={slug} regionName={region.name} headingName={dong} />
+        <RegionEducationGuide slug={slug} regionName={region.name} headingName={dong} districtName={district.name} townName={dong} />
         {localPages.length > 0 && <section className="px-5">
           <div className="mx-auto max-w-7xl">
             <h2>{dong} 학년·과목별 과외 안내</h2>
@@ -79,6 +87,7 @@ export default async function DongPage({ params }: DongPageProps) {
             )}</ul>
           </div>
         </section>}
+        {gradePages.length > 0 && <section className="px-5"><div className="mx-auto max-w-7xl"><h2>{dong} 학년·과목별 공부법</h2><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{searchableGradeRoutes.map(grade => <details key={grade.slug} className="rounded-2xl border border-violet-200 bg-white p-4"><summary className="cursor-pointer font-bold">{grade.name} 과외</summary><nav className="mt-3 flex flex-wrap gap-2">{gradePages.filter(path => path.split("/").at(-2) === grade.slug).map(path => <Link key={path} href={encodeURI(path)} prefetch={false} className="rounded-full border border-violet-200 px-3 py-1.5 font-bold text-[#5426a3]">{subjects.find(subject => subject.slug === path.split("/").at(-1))?.name}과외</Link>)}</nav></details>)}</div></div></section>}
         <section className="bg-white py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <h2 className="text-3xl font-black tracking-normal sm:text-5xl">

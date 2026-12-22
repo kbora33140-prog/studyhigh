@@ -93,6 +93,7 @@ export const regions: Region[] = [
 
 import { getAdditionalAreas, sejongNeighborhoods } from "@/lib/regionDirectory";
 import { administrativeTowns } from "@/data/administrativeTowns";
+import { searchRegions } from "@/lib/searchRegions";
 import { getDistrictSchools } from "@/lib/districtSchools";
 
 export function getRegionDistrictDirectory(regionSlug: string) {
@@ -110,7 +111,8 @@ export function getRegionDistrictDirectory(regionSlug: string) {
       || regionSlug === "sejong" && item.slug === "sejong");
     const dongs = [...new Set(matches.flatMap(([, , towns]) => towns))];
     const schoolTowns = getDistrictSchools(regionSlug, officialName).map(school => school.town).filter(Boolean);
-    return { ...item, name: officialName, dongs: [...new Set([...dongs, ...item.dongs, ...schoolTowns])] };
+    const legalTowns = searchRegions.find(item => item.slug === regionSlug)?.districts.filter(area => area.name === officialName || area.name.startsWith(officialName + " ") || regionSlug === "sejong" && item.slug === "sejong").flatMap(area => area.dongs.filter(town => /[동읍면가]$/.test(town))) ?? [];
+    return { ...item, name: officialName, dongs: [...new Set([...dongs, ...item.dongs, ...schoolTowns, ...legalTowns])] };
   });
 }
 
