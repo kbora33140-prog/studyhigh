@@ -3,7 +3,7 @@ import { getLocalSeoArticle } from "@/lib/localSeoArticles";
 import { getDistrict, getRegionBySlug, normalizeKoreanSlug, subjects } from "@/lib/regions";
 import { searchRegions } from "@/lib/searchRegions";
 import { subjectPrograms } from "@/lib/subjectPrograms";
-import { getDistrictSchools, getTownSchools } from "@/lib/districtSchools";
+import { getRepresentativeSchoolGroups } from "@/lib/districtSchools";
 import { approvedGradePreviewRows } from "@/data/approvedRegionalSample";
 
 const provinceNames: Record<string, string> = {
@@ -33,9 +33,10 @@ export function regionalSheetRow(params: RegionalSheetParams): string[] | undefi
   const points = plan?.points?.join("·") ?? "개념 이해·문제 풀이·복습 계획";
   const article = grade ? getLocalSeoArticle({ regionSlug: slug, districtSlug, dong, gradeSlug: grade.slug, subjectSlug }) : undefined;
   const schoolLevel = grade ? group : undefined;
-  const localSchools = [...getTownSchools(slug, district.name, dong), ...getDistrictSchools(slug, district.name)]
-    .filter(school => !schoolLevel || school.level === schoolLevel)
-    .filter((school, index, all) => all.findIndex(item => school.name === item.name) === index).slice(0, 3);
+  const groups = getRepresentativeSchoolGroups(slug, [], district.name, dong);
+  const localSchools = schoolLevel
+    ? groups.find(group => group.level === schoolLevel)?.primary ?? []
+    : groups.flatMap(group => group.primary.slice(0, 1));
   const schoolText = localSchools.length ? `${localSchools.map(school => school.name).join("·")} 등 ${district.name} 학교 생활권에서는 실제 재학 학교의 교과별 평가계획과 통학 시간을 함께 확인하세요.` : `${district.name} ${dong} 학생의 실제 재학 학교, 교재, 시험 일정과 가능한 자습 시간을 확인하세요.`;
   const lead = article?.lead ?? `${name}는 학생의 현재 수준과 학교 진도를 살피고, ${points}에서 부족한 부분을 확인해 1:1 수업 방향을 정합니다. ${method}`;
   const first = `${article?.sections[0]?.body ?? `${schoolText} ${method}`} ${article?.sections[1]?.body ?? `최근 시험지와 교재를 준비하고, ${subject.name} 과제 중 설명이 막힌 부분과 혼자 해결한 부분을 나눠 봅니다.`}`;

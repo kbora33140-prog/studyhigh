@@ -1,4 +1,5 @@
 import directory from "@/data/districtSchoolDirectory.json";
+import locations from "@/data/townSchoolLocations.json";
 
 export type DistrictSchool = { name: string; level: string; town: string; administrativeTown?: string };
 
@@ -15,7 +16,9 @@ export function getTownSchools(regionSlug: string, districtName: string, townNam
     school.town === townName || school.administrativeTown === townName);
 }
 
-type LocatedSchool = DistrictSchool & { district: string };
+export type LocatedSchool = DistrictSchool & { district: string; distanceMeters?: number };
+const coordinates: Record<string, Record<string, Record<string, number[]>>> = locations.centers;
+const schoolCoordinates: Record<string, Record<string, Record<string, number[]>>> = locations.schools;
 
 const schoolLevels = [
   ["elementary", "초등학교"], ["middle", "중학교"], ["high", "고등학교"],
@@ -37,6 +40,28 @@ const inTown = (school: DistrictSchool, area: string) => [school.town, school.ad
 export function getRepresentativeSchoolGroups(regionSlug: string, educationAreas: string[], districtName?: string, townName?: string) {
   const allSchools: LocatedSchool[] = Object.entries(schoolsByRegion[regionSlug] ?? {}).flatMap(([district, schools]) => schools.map(school => ({ ...school, district })));
   const scope = districtName ? allSchools.filter(school => school.district === districtName || school.district.startsWith(districtName + " ") || regionSlug === "sejong") : allSchools;
+  if (townName && districtName) {
+    const centerMatches = Object.entries(coordinates[regionSlug] ?? {})
+      .filter(([name]) => name === districtName || name.startsWith(districtName + " ") || regionSlug === "sejong")
+      .map(([, towns]) => towns[townName])
+      .filter(Boolean);
+    const center = centerMatches.length === 1 ? centerMatches[0] : undefined;
+    const located = scope.map(school => {
+      const point = schoolCoordinates[regionSlug]?.[school.district]?.[school.name];
+      const distanceMeters = center && point ? Math.hypot(point[0] - center[0], point[1] - center[1]) : undefined;
+      return { ...school, distanceMeters };
+    });
+    const byDistance = (a: LocatedSchool, b: LocatedSchool) =>
+      (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity);
+    return schoolLevels.map(([level, label]) => {
+      const available = located.filter(school => school.level === level && !school.name.includes("개교예정"));
+      const local = available.filter(school => inTown(school, townName)).sort(byDistance);
+      const radius = /[읍면]$/.test(townName) ? 5000 : level === "high" ? 3000 : 2000;
+      const nearby = available.filter(school => !inTown(school, townName) && school.distanceMeters !== undefined && school.distanceMeters <= radius).sort(byDistance);
+      const primary = [...local, ...nearby].filter((school, index, all) => all.findIndex(item => item.name === school.name) === index).slice(0, 3);
+      return { level, label, primary, local, inTown: (school: LocatedSchool) => inTown(school, townName) };
+    });
+  }
   const priorities = [
     ...(schoolPriorities[[regionSlug, districtName, townName].filter(Boolean).join("/")] ?? []),
     ...(districtName ? schoolPriorities[`${regionSlug}/${districtName}`] ?? [] : []),
@@ -60,10 +85,7 @@ export function getRepresentativeSchoolGroups(regionSlug: string, educationAreas
     }
     const ordered = [...local].sort((a, b) => (townCounts.get(b.town) ?? 0) - (townCounts.get(a.town) ?? 0));
     for (const school of ordered) add(school);
-    if (townName && primary.length < 3) {
-      for (const schoolName of priorities) add(available.find(school => school.name === schoolName));
-      for (const school of available) add(school);
-    }
+
     return { level, label, primary, local, inTown: (school: LocatedSchool) => !townName || inTown(school, townName) };
   });
 }
