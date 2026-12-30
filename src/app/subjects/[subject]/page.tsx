@@ -1,3 +1,4 @@
+import { priorityRegionLinks } from "@/lib/priorityRegionSeo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProgramLanding } from "@/components/ProgramLanding";
@@ -11,5 +12,5 @@ export async function generateMetadata({ params }: { params: Promise<{ subject: 
 }
 export default async function SubjectPage({ params }: { params: Promise<{ subject: string }> }) {
   const { subject } = await params; const data = subjects[subject]; if (!data) notFound();
-  return <ProgramLanding eyebrow="SUBJECT PROGRAM" title={`${data.name} 1:1 맞춤 과외`} description={data.summary} sections={data.sections} />;
+  return <ProgramLanding eyebrow="SUBJECT PROGRAM" title={`${data.name} 1:1 맞춤 과외`} description={data.summary} sections={data.sections} regionalLinks={priorityRegionLinks(subject)} />;
 }

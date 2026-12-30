@@ -14,12 +14,13 @@ import approvedSheetPaths from "../../data/manifests/sheet-published-paths.json"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://studyhigh.co.kr";
+  const regionalDirectory = regions.map(region => ({ region, districts: getRegionDistrictDirectory(region.slug) }));
   const daejeonRegion = searchRegions.find((region) => region.slug === "daejeon");
 
   const entries: MetadataRoute.Sitemap = [
     ...approvedSheetPaths.map(path => ({ url: new URL(path, baseUrl).href })),
-    ...regions.flatMap(region => getRegionDistrictDirectory(region.slug).map(district => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/math`, changeFrequency: "monthly" as const, priority: 0.8 }))),
-    ...regions.flatMap(region => getRegionDistrictDirectory(region.slug).flatMap(district => district.dongs.map(town => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/${slugifyKorean(town)}/math`, changeFrequency: "monthly" as const, priority: 0.7 })))),
+    ...regionalDirectory.flatMap(({ region, districts }) => districts.map(district => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/math`, changeFrequency: "monthly" as const, priority: 0.8 }))),
+    ...regionalDirectory.flatMap(({ region, districts }) => districts.flatMap(district => district.dongs.map(town => ({ url: `${baseUrl}/regional-subjects/${region.slug}/${district.slug}/${slugifyKorean(town)}/math`, changeFrequency: "monthly" as const, priority: 0.7 })))),
     ...sheetTutoringPaths.map(path => ({ url: baseUrl + path })),
     {
       url: baseUrl,
@@ -110,36 +111,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...regions.map((region) => ({
-      url: `${baseUrl}/regions/${region.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-    })),
-    ...regions.flatMap((region) =>
-      region.districts.flatMap((district) => [
-        {
-          url: `${baseUrl}/regions/${region.slug}/${district.slug}`,
-          lastModified: new Date(),
-          changeFrequency: "monthly" as const,
-          priority: 0.65,
-        },
-        ...district.dongs.flatMap((dong) => [
-          {
-            url: `${baseUrl}/regions/${region.slug}/${district.slug}/${slugifyKorean(dong)}`,
-            lastModified: new Date(),
-            changeFrequency: "monthly" as const,
-            priority: 0.6,
-          },
-          ...subjects.map((subject) => ({
-            url: `${baseUrl}/regions/${region.slug}/${district.slug}/${slugifyKorean(dong)}/${subject.slug}`,
-            lastModified: new Date(),
-            changeFrequency: "monthly" as const,
-            priority: 0.55,
-          })),
-        ]),
-      ]),
-    ),
+    ...regionalDirectory.flatMap(({ region, districts }) => [
+      { url: `${baseUrl}/regions/${region.slug}` },
+      ...districts.filter(district => district.dongs.length > 0).flatMap(district => {
+        const url = `${baseUrl}/regions/${region.slug}/${district.slug}`;
+        return [{ url }, ...district.dongs.map(dong => ({ url: `${url}/${slugifyKorean(dong)}` }))];
+      }),
+    ]),
+    ...regions.flatMap(region => region.districts.flatMap(district =>
+      district.dongs.flatMap(dong => subjects.map(subject => ({
+        url: `${baseUrl}/regions/${region.slug}/${district.slug}/${slugifyKorean(dong)}/${subject.slug}`,
+      }))),
+    )),
     ...(daejeonRegion
       ? daejeonRegion.districts.flatMap((district) =>
           district.dongs.flatMap((dong) =>
@@ -157,7 +140,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   const unique = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entry of entries) {
-    if (!unique.has(entry.url)) unique.set(entry.url, entry);
+    const url = new URL(entry.url, baseUrl).href;
+    if (!unique.has(url)) unique.set(url, { ...entry, url });
   }
   return [...unique.values()];
 }

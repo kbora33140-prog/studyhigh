@@ -4,19 +4,20 @@ import { relatedSubjects } from "@/lib/relatedTutoringLinks";
 
 type GuideLink = { label: string; href: string };
 
-export function RegionalConsultationGuides({ place, prefill, examples, links, regionPath, consultationTopic }: {
+export function RegionalConsultationGuides({ place, prefill, examples, links, regionPath, consultationTopic, compact = false }: {
   place: string;
   prefill: ConsultationPrefill;
   examples?: string;
   links?: GuideLink[];
   regionPath?: string;
   consultationTopic?: string;
+  compact?: boolean;
 }) {
   const consultationName = consultationTopic ? `${place} ${consultationTopic}과외` : `${place}과외`;
   const quickLinks = links ?? [
     ...relatedSubjects.map(([label, href]) => ({
       label: label + "과외",
-      href: regionPath ? `/regional-subjects/${regionPath}/${href.split("/").pop()}` : href,
+      href: regionPath && (!compact || href === "/subjects/math" && regionPath.includes("/")) ? `/regional-subjects/${regionPath}/${href.split("/").pop()}` : href,
     })),
     { label: "학습관리", href: "/#learning-management" },
     { label: "내신대비", href: "#region-study-plan" },
@@ -41,7 +42,7 @@ export function RegionalConsultationGuides({ place, prefill, examples, links, re
               {[
                 [`${place} 과목별 공부법`, "#regional-subject-guides", "국어부터 코딩까지"],
                 [`${place} 학교별 안내`, "#region-schools", "교육 생활권과 초·중·고 학교"],
-                [`${place} 학습후기`, "#reviews", "학부모·학생 관점의 학습 시나리오"],
+                compact ? ["전체 수업 후기", "/reviews", "학생과 학부모의 수업 후기"] : [`${place} 학습후기`, "#reviews", "학부모·학생 관점의 학습 시나리오"],
               ].map(([label, href, description]) => <Link key={href} href={href} className="rounded-2xl border border-[#ded0f1] bg-white p-4 hover:border-[#6736c8] focus-visible:outline-2 focus-visible:outline-[#6736c8]">
                 <span className="font-black text-[#5426a3]">{label} →</span>
                 <span className="mt-1 block text-sm leading-6 text-[#403a48]">{description}</span>

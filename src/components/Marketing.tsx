@@ -164,7 +164,7 @@ export function ReviewCarousel({
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ regionalLinks = [] }: { regionalLinks?: readonly { href: string; label: string }[] } = {}) {
   return (
     <footer className="bg-[#0f172a] px-5 py-14 text-sm text-white/62 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-10">
@@ -190,6 +190,9 @@ export function SiteFooter() {
           </nav>
         </div>
 
+        {regionalLinks.length > 0 && <nav aria-label="주요 지역 과외 안내" className="flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-5">
+          {regionalLinks.map(({ href, label }) => <Link key={href} href={href} className="py-1 font-bold text-white/80 hover:text-white">{label}</Link>)}
+        </nav>}
         <div className="flex flex-col gap-4 border-t border-white/10 pt-7 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
             <p className="text-white/45">© 스터디하이. All rights reserved.</p>

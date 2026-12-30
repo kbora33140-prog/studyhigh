@@ -1,3 +1,5 @@
+import { getPriorityRegion, priorityRegionLinks } from "@/lib/priorityRegionSeo";
+import { CompactTutoringInfo, PriorityRegionFaq, PriorityRegionGuide, RegionBreadcrumb } from "@/components/PriorityRegionContent";
 import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,10 +29,11 @@ export async function generateMetadata({ params }: RegionPageProps): Promise<Met
   const region = getRegionBySlug(slug);
   if (!region) return {};
   const guide = regionGuide[slug];
-  const title = `${region.name} 1:1 과외 | 방문·화상 수업`;
-  const description = guide
+  const profile = getPriorityRegion(slug);
+  const title = profile?.title ?? `${region.name} 1:1 과외 | 방문·화상 수업`;
+  const description = profile?.description ?? (guide
     ? `${region.name} 과외 상담 안내. ${guide.areas} 등 주요 생활권, 학교 예시, 방문·화상 수업 선택 기준을 확인하세요.`
-    : `${region.name} 방문·화상 과외 상담 안내.`;
+    : `${region.name} 방문·화상 과외 상담 안내.`);
   const image = { url: `/region-og/${slug}`, width: 1200, height: 630, alt: `${region.name} 1:1 맞춤 과외` };
 
   return {
@@ -47,6 +50,7 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
   const region = getRegionBySlug(slug);
   if (!region) notFound();
   const guide = regionGuide[slug];
+  const profile = getPriorityRegion(slug);
   const areaLinks = slug === "sejong"
     ? (getRegionDistrictDirectory(slug)[0]?.dongs ?? []).map(name => ({ name, href: `/regions/sejong/sejong/${slugifyKorean(name)}`, dongs: [] as string[] }))
     : getRegionDistrictDirectory(slug).map(area => ({
@@ -60,21 +64,18 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
       <main className="studyhigh-home bg-white text-black">
         <section className="bg-[#f7f4ff] py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <Link href="/regions" className="text-sm font-black text-[#2b105f]">
-              지역별 과외 전체 보기
-            </Link>
+            <RegionBreadcrumb trail={[{ label: "지역별 과외", href: "/regions" }, { label: region.name, href: `/regions/${slug}` }]} profile={profile} description={profile?.description ?? `${region.name} 방문·화상 과외 상담`} />
             <h1 className="mt-8 text-5xl font-black tracking-normal sm:text-6xl">
-              {region.name} 1:1 맞춤 과외
+              {profile ? profile.title.replace(" | ", " · ") : `${region.name} 1:1 맞춤 과외`}
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-black/65">
-              {guide?.areas ?? region.examples} 등 {region.name}의 교육 생활권을 살펴보세요.
-              아래 지역 목록에서 가까운 곳을 고르면 학교 안내와 과목별 공부법을 확인할 수 있습니다.
+              {profile?.intro ?? `${guide?.areas ?? region.examples} 등 ${region.name}의 교육 생활권을 살펴보세요. 아래 지역 목록에서 가까운 곳을 고르면 학교 안내와 과목별 공부법을 확인할 수 있습니다.`}
             </p>
             <OpenConsultationButton prefill={{ region: region.name }} className="mt-7 rounded-full bg-[#2b105f] px-6 py-3 font-bold text-white" />
           </div>
         </section>
 
-        <RegionEducationGuide slug={slug} regionName={region.name} />
+        {profile ? <PriorityRegionGuide slug={slug} regionPath={slug} profile={profile} /> : <RegionEducationGuide slug={slug} regionName={region.name} />}
         <section className="bg-white py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <h2 className="text-3xl font-black tracking-normal sm:text-5xl">
@@ -95,7 +96,7 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
           </div>
         </section>
 
-        <RegionalLearningFlow place={region.name} />
+        {profile ? <PriorityRegionFaq profile={profile} /> : <><RegionalLearningFlow place={region.name} />
         <section id="faq" className="bg-[#f7f4ff] px-5 py-16">
           <div className="mx-auto max-w-[980px]">
             <h2 className="text-center text-3xl font-black">{region.name} Q&A</h2>
@@ -109,16 +110,17 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
               </details>)}
             </div>
           </div>
-        </section>
-        <RegionalConsultationGuides place={region.name} regionPath={region.slug} prefill={{ region: region.name }} examples={guide?.areas ?? region.examples} />
-        {regionEditorial[slug] && <section className="bg-white px-5 py-16" aria-labelledby="region-editorial-title">
+        </section></>}
+        {profile && <CompactTutoringInfo />}
+        <RegionalConsultationGuides place={region.name} regionPath={region.slug} prefill={{ region: region.name }} examples={guide?.areas ?? region.examples} compact={Boolean(profile)} />
+        {!profile && regionEditorial[slug] && <section className="bg-white px-5 py-16" aria-labelledby="region-editorial-title">
           <div className="mx-auto max-w-[860px] rounded-[24px] border border-[#e7dff4] bg-[#faf8ff] p-7 sm:p-10">
             <h2 id="region-editorial-title" className="text-2xl font-black text-[#241638] sm:text-3xl">{region.name}과외를 알아볼 때</h2>
             {regionEditorial[slug].split("|").map(paragraph => <p key={paragraph} className="mt-5 break-keep leading-8 text-[#403a48]">{paragraph}</p>)}
           </div>
         </section>}
       </main>
-      <SiteFooter />
+      <SiteFooter regionalLinks={profile ? priorityRegionLinks() : undefined} />
     </>
   );
 }

@@ -17,11 +17,13 @@ export function ProgramLanding({
   title,
   description,
   sections,
+  regionalLinks,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   sections: ProgramSection[];
+  regionalLinks?: readonly { href: string; label: string }[];
 }) {
   const subjectName = title.split(" ")[0];
   const faqs = [
@@ -105,7 +107,7 @@ export function ProgramLanding({
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter regionalLinks={regionalLinks} />
     </>
   );
 }

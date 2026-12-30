@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { priorityRegionLinks } from "@/lib/priorityRegionSeo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
@@ -125,6 +127,15 @@ export default function RegionsPage() {
               </div>
             </section>
           </div>
+          <nav aria-label="주요 지역 과외 안내" className="mt-10 flex flex-wrap gap-2">
+            {priorityRegionLinks().map(({ href, label }) => <Link key={href} href={href} className="rounded-full border border-violet-200 bg-white px-4 py-2 font-bold text-[#5426a3]">{label}</Link>)}
+          </nav>
+          <details className="mt-5 rounded-2xl border border-violet-200 bg-white p-5">
+            <summary className="cursor-pointer font-bold text-[#5426a3]">전국 시·도 페이지 보기</summary>
+            <nav aria-label="전국 시·도" className="mt-4 flex flex-wrap gap-2">
+              {regions.map(region => <Link key={region.slug} href={`/regions/${region.slug}`} className="rounded-full px-3 py-2 font-bold text-[#5426a3] hover:bg-violet-50">{region.name}</Link>)}
+            </nav>
+          </details>
         </MotionSection>
       } />
     </>

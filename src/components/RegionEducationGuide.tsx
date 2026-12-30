@@ -20,7 +20,11 @@ export function RegionEducationGuide({ slug, regionName, headingName = regionNam
   local?: { address: string; place: string; grade: string; subject: string }; showStudyPlan?: boolean;
 }) {
   const guide = regionGuide[slug];
-  const studyPlan = regionStudyPlans[slug];
+  const studyPlan = districtName || townName ? [
+    "현재 단원에서 아이가 스스로 설명하기 어려운 문제를 골라, 교과서 예제와 나란히 풀어 보세요.",
+    "재학 학교의 이번 학기 시험 범위와 수행평가 안내를 확인하고, 제출물과 서술형 복습 계획을 따로 정하세요.",
+    "학교 시험과 모의고사의 오답을 구분하고, 놓친 조건이나 시간 부족처럼 다시 확인할 이유를 기록하세요.",
+  ] : regionStudyPlans[slug];
   const representativeGroups = getRepresentativeSchoolGroups(slug, guide?.areas.split("·") ?? [], districtName, local?.place ?? townName);
   const districtSchools = districtName ? (townName ? getTownSchools(slug, districtName, townName) : getDistrictSchools(slug, districtName)) : [];
   const gradeName = local?.grade.trim() ?? "";
