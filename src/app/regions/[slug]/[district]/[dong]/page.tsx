@@ -1,3 +1,5 @@
+import { RegionalDetailLinks } from "@/components/RegionalDetailLinks";
+import { sheetDetailLinks } from "@/lib/regionalDetailLinks";
 import { getPriorityRegion, priorityRegionLinks } from "@/lib/priorityRegionSeo";
 import { CompactTutoringInfo, PriorityRegionFaq, PriorityRegionGuide, RegionBreadcrumb } from "@/components/PriorityRegionContent";
 import { RegionalTownFaq, RegionalTownEditorial } from "@/components/RegionalTownDetails";
@@ -8,7 +10,7 @@ import { notFound } from "next/navigation";
 import { BookOpen } from "lucide-react";
 import { OpenConsultationButton } from "@/components/OpenConsultationButton";
 import { searchRegions } from "@/lib/searchRegions";
-import { searchableGradeRoutes } from "@/lib/gradeLevels";
+import { gradeOptions, searchableGradeRoutes } from "@/lib/gradeLevels";
 import approvedSheetPaths from "../../../../../../data/manifests/sheet-published-paths.json";
 import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/Marketing";
@@ -58,6 +60,14 @@ export default async function DongPage({ params }: DongPageProps) {
   const gradeBase = legalDistrict ? `/regions/${slug}/${legalDistrict.slug}/${dong}/` : undefined;
   const gradePages = gradeBase ? approvedSheetPaths.filter(path => path.startsWith(gradeBase) && path.split("/").length === 7) : [];
 
+  const detailLinks = [...sheetDetailLinks(localPages), ...gradePages.flatMap(path => {
+    const gradeSlug = path.split("/").at(-2);
+    const subjectSlug = path.split("/").at(-1);
+    const grade = gradeOptions.find(option => option.value === gradeSlug)?.label ?? searchableGradeRoutes.find(route => route.slug === gradeSlug)?.name;
+    const subject = subjects.find(item => item.slug === subjectSlug)?.name;
+    return grade && subject ? [{ href: encodeURI(path), town: dong, grade, subject }] : [];
+  })];
+
   return (
     <>
       <Header />
@@ -79,15 +89,7 @@ export default async function DongPage({ params }: DongPageProps) {
         </section>
 
         {profile ? <PriorityRegionGuide slug={slug} regionPath={regionPath} profile={profile} /> : <RegionEducationGuide slug={slug} regionName={region.name} headingName={dong} districtName={district.name} townName={dong} />}
-        {localPages.length > 0 && <section className="px-5">
-          <div className="mx-auto max-w-7xl">
-            <h2>{dong} 학년·과목별 과외 안내</h2>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{localPages.map(row =>
-              <li key={row[0]}><Link href={row[0]} prefetch={false} className="block rounded-xl border border-violet-200 bg-white p-4 font-bold text-[#5426a3]">{row[6] || row[9]}</Link></li>
-            )}</ul>
-          </div>
-        </section>}
-        {gradePages.length > 0 && <section className="px-5"><div className="mx-auto max-w-7xl"><h2>{dong} 학년·과목별 공부법</h2><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{searchableGradeRoutes.map(grade => <details key={grade.slug} className="rounded-2xl border border-violet-200 bg-white p-4"><summary className="cursor-pointer font-bold">{grade.name} 과외</summary><nav className="mt-3 flex flex-wrap gap-2">{gradePages.filter(path => path.split("/").at(-2) === grade.slug).map(path => <Link key={path} href={encodeURI(path)} prefetch={false} className="rounded-full border border-violet-200 px-3 py-1.5 font-bold text-[#5426a3]">{subjects.find(subject => subject.slug === path.split("/").at(-1))?.name}과외</Link>)}</nav></details>)}</div></div></section>}
+        <RegionalDetailLinks title={`${dong} 학년·과목별 과외 안내`} links={detailLinks} />
         <section className="bg-white py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <h2 className="text-3xl font-black tracking-normal sm:text-5xl">

@@ -1,3 +1,5 @@
+import { RegionalDetailLinks } from "@/components/RegionalDetailLinks";
+import { sheetDetailLinks } from "@/lib/regionalDetailLinks";
 import { sheetTutoringRows } from "@/lib/sheetTutoringData";
 import { RegionEducationGuide, educationRegionSlug } from "@/components/RegionEducationGuide";
 import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
@@ -141,16 +143,7 @@ export default async function RegionalSubjectPage({ params }: Props) {
             </div>
           </div>
         </section> : <section className="bg-white px-5 py-12"><div className="mx-auto max-w-7xl"><h2 className="text-2xl font-black">{place} 주변 수학과외 찾기</h2><Link href={`/regional-subjects/${region.slug}/${district.slug}/math`} className="mt-4 inline-block rounded-full border border-[#d9c9ef] px-5 py-3 font-bold text-[#5426a3]">{district.name} 전체 수학과외 →</Link></div></section>}
-        {localMathPages.length > 0 && <section className="px-5 py-12">
-          <div className="mx-auto max-w-7xl">
-            <h2>{place} 학교·학년별 수학과외</h2>
-            <details className="mt-5 rounded-2xl border border-violet-200 bg-white p-5">
-              <summary className="cursor-pointer font-bold">수학과외 상세 안내 {localMathPages.length}개</summary>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{localMathPages.map(row =>
-                <li key={row[0]}><Link className="font-bold text-[#5426a3] underline" href={row[0]} prefetch={false}>{row[6] || row[9]}</Link></li>)}</ul>
-            </details>
-          </div>
-        </section>}
+        <RegionalDetailLinks title={`${place} 학교·학년별 수학과외`} links={sheetDetailLinks(localMathPages)} />
         <RegionalLearningFlow place={`${place} 수학`} />
         <section id="faq" className="bg-[#f7f4ff] px-5 py-16">
           <div className="mx-auto max-w-[980px]">

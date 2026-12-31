@@ -11,4 +11,9 @@ const sections = [
   { id: "advance", eyebrow: "ADVANCE", title: "선행학습", description: "현재 학년의 필수 개념이 안정적인지 먼저 확인하고 다음 학년 내용을 시작합니다. 진도 속도보다 이해와 복습 가능성을 기준으로 범위를 조정합니다.", points: ["현재 학년의 기초 점검", "다음 단계 핵심 개념 예습", "복습 시간을 포함한 진도 계획"] },
   { id: "deep-learning", eyebrow: "DEEP LEARNING", title: "심화학습", description: "배운 개념을 새로운 문제에 적용하고 풀이 방법을 비교합니다. 어려운 문제를 많이 푸는 것보다 생각한 과정을 설명하고 수정하는 힘을 기릅니다.", points: ["개념을 활용한 응용", "여러 풀이의 비교", "도전 문제 후 오답 정리"] },
 ];
-export default function ElementaryPage() { return <ProgramLanding eyebrow="ELEMENTARY" title="초등 1:1 맞춤 과외" description="기초 개념과 공부 습관을 함께 다져 학생이 스스로 시작하고 끝낼 수 있는 힘을 키웁니다." sections={sections} />; }
+const faqs = [
+  {"question":"초등 과외는 어떤 학생에게 필요한가요?","answer":"글을 읽어도 내용을 설명하기 어렵거나 수학 문제를 풀 때 같은 실수가 반복되는 학생에게 도움이 됩니다. 숙제를 혼자 시작하기 어렵다면 매일 지킬 수 있는 짧은 공부 습관부터 잡습니다."},
+  {"question":"초등 과외는 학년별로 어떻게 진행되나요?","answer":"저학년은 읽기와 수 개념을 익히고, 짧은 과제를 혼자 시작하고 마치는 연습을 합니다. 고학년은 글에서 답의 근거를 찾고 문장제 풀이를 설명하는 연습으로 중학교 공부의 바탕을 다집니다."},
+];
+
+export default function ElementaryPage() { return <ProgramLanding eyebrow="ELEMENTARY" title="초등 1:1 맞춤 과외" description="기초 개념과 공부 습관을 함께 다져 학생이 스스로 시작하고 끝낼 수 있는 힘을 키웁니다." sections={sections} faqs={faqs} />; }

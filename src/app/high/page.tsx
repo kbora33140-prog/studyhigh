@@ -11,4 +11,9 @@ const sections = [
   { id: "csat", eyebrow: "CSAT", title: "수능 및 모의고사 대비", description: "현재 성취도와 목표를 기준으로 개념 보완, 기출 분석, 실전 연습의 순서를 정합니다. 결과뿐 아니라 시간과 판단 과정도 함께 기록합니다.", points: ["성취도별 기출 활용", "시간 배분과 풀이 순서", "회차별 약점 보완"] },
   { id: "performance", eyebrow: "PERFORMANCE", title: "수행평가 및 서술형 대비", description: "과제 조건과 평가 일정을 학생이 직접 확인하도록 돕고, 답안의 근거와 표현을 점검합니다. 대필이나 결과물 대신 준비 과정을 지도합니다.", points: ["과제 조건과 일정 확인", "자료 조사와 내용 구성", "서술형 답안의 근거 점검"] },
 ];
-export default function HighPage() { return <ProgramLanding eyebrow="HIGH SCHOOL" title="고등 1:1 맞춤 과외" description="내신과 진로 목표, 현재 학습 시간을 함께 고려해 과목별 우선순위와 복습 체계를 설계합니다." sections={sections} />; }
+const faqs = [
+  {"question":"고등 과외는 어떤 학생에게 필요한가요?","answer":"내신과 수능을 함께 준비하면서 어떤 과목이나 단원부터 공부해야 할지 고민하는 학생에게 도움이 됩니다. 최근 시험지나 모의고사 오답을 살펴보고, 남은 시간에 맞춰 수업과 복습의 우선순위를 정합니다."},
+  {"question":"고등 과외는 학년별로 어떻게 진행되나요?","answer":"고1은 공통과목의 기초와 내신 복습 습관을 잡습니다. 고2는 선택과목과 목표에 맞춰 내신과 모의고사 준비를 나눕니다. 고3은 남은 기간에 맞춰 취약 단원, 기출 풀이, 실전 시간 배분을 점검합니다."},
+];
+
+export default function HighPage() { return <ProgramLanding eyebrow="HIGH SCHOOL" title="고등 1:1 맞춤 과외" description="내신과 진로 목표, 현재 학습 시간을 함께 고려해 과목별 우선순위와 복습 체계를 설계합니다." sections={sections} faqs={faqs} />; }

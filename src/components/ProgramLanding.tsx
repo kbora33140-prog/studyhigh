@@ -18,15 +18,17 @@ export function ProgramLanding({
   description,
   sections,
   regionalLinks,
+  faqs: customFaqs,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   sections: ProgramSection[];
+  faqs?: readonly { question: string; answer: string }[];
   regionalLinks?: readonly { href: string; label: string }[];
 }) {
   const subjectName = title.split(" ")[0];
-  const faqs = [
+  const faqs = customFaqs ?? [
     { question: `${subjectName} 과외는 어떤 학생에게 필요한가요?`, answer: description },
     { question: `${subjectName} 과외는 학년별로 어떻게 진행되나요?`, answer: sections.map((section) => `${section.title}: ${section.description}`).join(" ") },
   ];

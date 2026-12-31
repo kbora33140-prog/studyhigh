@@ -1,3 +1,5 @@
+import { RegionalDetailLinks } from "@/components/RegionalDetailLinks";
+import { organizeRegionalDetailLinks, sheetDetailLinks } from "@/lib/regionalDetailLinks";
 import { getPriorityRegion, priorityRegionLinks } from "@/lib/priorityRegionSeo";
 import { CompactTutoringInfo, PriorityRegionFaq, PriorityRegionGuide, RegionBreadcrumb } from "@/components/PriorityRegionContent";
 import { RegionalLearningFlow } from "@/components/RegionalLearningFlow";
@@ -63,6 +65,8 @@ export default async function DistrictPage({ params }: DistrictPageProps) {
     return educationRegionSlug(row[2]) === slug && districtParts.every((part, index) => parts[index + 1] === part)
       || slug === "sejong" && educationRegionSlug(row[2]) === slug && townSet.has(parts.at(-1) ?? "");
   });
+  const detailLinks = sheetDetailLinks(localPages);
+  const detailExamples = organizeRegionalDetailLinks(detailLinks).slice(0, 3).map(link => link.label);
 
   return (
     <>
@@ -103,17 +107,7 @@ export default async function DistrictPage({ params }: DistrictPageProps) {
             </div>
           </div>
         </section>}
-        {localPages.length > 0 && <section className="px-5">
-          <div className="mx-auto max-w-7xl">
-            <h2>{areaName} 학년·과목별 과외</h2>
-            <details className="mt-5 rounded-2xl border border-violet-200 bg-white p-5">
-              <summary className="cursor-pointer font-bold">시트 기반 상세 안내 {localPages.length}개</summary>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{localPages.map(row =>
-                <li key={row[0]}><Link className="font-bold text-[#5426a3] underline" href={row[0]} prefetch={false}>{row[6] || row[9]}</Link></li>
-              )}</ul>
-            </details>
-          </div>
-        </section>}
+        <RegionalDetailLinks title={`${areaName} 학년·과목별 과외`} links={detailLinks} />
         {profile ? <PriorityRegionFaq profile={profile} /> : <><RegionalLearningFlow place={areaName} />
         <section id="faq" className="px-5">
           <div className="mx-auto max-w-[980px]">
@@ -135,7 +129,7 @@ export default async function DistrictPage({ params }: DistrictPageProps) {
           <article className="mx-auto max-w-[980px] rounded-[24px] border border-violet-200 bg-[#faf8ff] p-7">
             <h2>{areaName}과외를 알아볼 때</h2>
             {exampleTowns && <p className="mt-5 leading-8">{exampleTowns} 등 {areaName}의 행정 읍·면·동 및 학교 소재 지역 {district.dongs.length}곳을 위에서 선택할 수 있습니다. 집과 학교가 다른 생활권에 있다면 하교 시간과 실제 귀가 시간을 먼저 적어 보세요.</p>}
-            {localPages.length > 0 && <p className="mt-4 leading-8">이 지역의 학년·과목 상세 안내 {localPages.length}건 중에는 {localPages.slice(0, 3).map(row => row[6] || row[9]).join(", ")} 등이 있습니다. 현재 공부 중인 과목을 선택해 해당 안내의 오답 관리 방법과 상담 질문을 확인하세요.</p>}
+            {localPages.length > 0 && <p className="mt-4 leading-8">이 지역의 학년·과목 상세 안내 {localPages.length}건 중에는 {detailExamples.join(", ")} 등이 있습니다. 현재 공부 중인 과목을 선택해 해당 안내의 오답 관리 방법과 상담 질문을 확인하세요.</p>}
             <p className="mt-4 leading-8">상담 전에 최근 시험지나 틀린 문제 두세 개, 학교에서 쓰는 교재를 준비하면 수업 방향을 구체적으로 정할 수 있습니다. 체험수업에서는 아이가 풀이를 자기 말로 설명해 보고, 수업이 없는 날 혼자 다시 풀 수 있는 분량까지 함께 정해 보세요.</p>
           </article>
         </section>}
